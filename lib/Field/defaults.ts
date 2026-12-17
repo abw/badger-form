@@ -1,4 +1,4 @@
-import { REQUIRED_MSG, REQUIRED, OPTIONAL, TEXT } from '../Constants'
+import { REQUIRED_MSG, REQUIRED, OPTIONAL, TEXT } from '../Constants.js'
 
 // Default options only used inside the field context model
 export const fieldModelDefaults = {

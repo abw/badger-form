@@ -1,5 +1,4 @@
-import React from 'react'
-import { useField } from './Context'
+import { useField } from './Context.js'
 
 export const FieldDebug = () => {
   const field = useField()

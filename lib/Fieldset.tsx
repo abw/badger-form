@@ -1,6 +1,6 @@
 import { hasValue } from '@abw/badger-utils'
-import Fields from './Fields'
-import { FieldsetComponentProps } from './types'
+import Fields from './Fields.js'
+import { FieldsetComponentProps } from './types.js'
 
 export const Fieldset = ({
   className='',

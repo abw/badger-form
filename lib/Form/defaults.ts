@@ -1,5 +1,5 @@
 import { ReactNode } from 'react'
-import { SUBMITTING, VALIDATING } from '../Constants'
+import { SUBMITTING, VALIDATING } from '../Constants.js'
 
 export const errorsTitle = (n: number): ReactNode =>
   `Form Error${n > 1 ? 's' : ''}`

@@ -2,9 +2,9 @@ import { ReactNode } from 'react'
 import {
   BLUR, CHANGED, DISABLED, ENABLED, FOCUS, INVALID, RESET, RESET_DISABLED,
   SUBMITTED, SUBMITTING, UNVALIDATED, VALID, VALIDATING
-} from './Constants'
-import { FieldProps, FieldContextItems } from './Field/types'
-import { FieldSchema, FormProps, FormRenderProps } from './Form/types'
+} from './Constants.js'
+import { FieldProps, FieldContextItems, FieldValues } from './Field/types.js'
+import { FieldSchema, FormProps, FormRenderProps } from './Form/types.js'
 import { RenderChild } from '@abw/react-context'
 
 /**
@@ -179,7 +179,7 @@ export type FormChildren = React.ReactNode |
   RenderChild<FormRenderProps> |
   Array< React.ReactNode | RenderChild<FormRenderProps> >
 
-export interface FormComponentProps extends FormProps {
+export type FormComponentProps<Values extends object = FieldValues> = FormProps<Values> & {
   // Layout?: FormLayoutComponent,  // Now in context props
   // children?: ReactNode
   children?: FormChildren
@@ -189,13 +189,13 @@ export type FieldChildren = React.ReactNode |
   RenderChild<FieldContextItems> |
   Array< React.ReactNode | RenderChild<FieldContextItems> >
 
-export interface FieldComponentProps extends FieldSchema {
+export type FieldComponentProps = FieldSchema & {
   name: string,
   // children?: ReactNode,
   children?: FieldChildren
 }
 
-export interface FieldsComponentProps extends Partial<FieldProps> {
+export type FieldsComponentProps = Partial<FieldProps> & {
   names: string | string[]
   className?: string
   grid?: boolean | number
@@ -205,9 +205,9 @@ export interface FieldsComponentProps extends Partial<FieldProps> {
   // ...props
 }
 
-export interface FieldsetComponentProps extends Omit<FieldsComponentProps, 'names'> {
+export type FieldsetComponentProps = Omit<FieldsComponentProps, 'names'> & {
   fields?: string | string[],
-  legend?: string,
+  legend?: ReactNode,
   children?: ReactNode,
   // grid?: boolean | number
   // className?: string,

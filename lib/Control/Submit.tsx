@@ -1,6 +1,6 @@
-import DefaultButton from './Button'
-import { useForm } from '../Form/Context'
-import { FormSubmitProps } from './types'
+import DefaultButton from './Button.js'
+import { useForm } from '../Form/Context.js'
+import { FormSubmitProps } from './types.js'
 import { MouseEvent, useMemo } from 'react'
 
 export const Submit = ({

@@ -1,8 +1,8 @@
-import Cancel from './Cancel'
-import Submit from './Submit'
-import { flexGapSpaceClasses } from '../Utils'
-import { CONTROLS } from '../Constants'
-import { FormCancelSubmitProps } from './types'
+import Cancel from './Cancel.js'
+import Submit from './Submit.js'
+import { flexGapSpaceClasses } from '../Utils.js'
+import { CONTROLS } from '../Constants.js'
+import { FormCancelSubmitProps } from './types.js'
 
 export const CancelSubmit = ({
   className,

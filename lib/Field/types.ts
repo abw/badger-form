@@ -1,8 +1,8 @@
 import { PropsWithRender } from '@abw/react-context'
 import { ChangeEvent, ReactNode } from 'react'
-import { FormErrorItem, FormRenderProps } from '../Form/types'
-import { fieldModelDefaults, fieldRenderDefaults } from './defaults'
-import { EventWithPreventDefault, FieldChildren, FieldStatusFlags, StateCallback, VoidFunction } from '../types'
+import { FormErrorItem, FormRenderProps } from '../Form/types.js'
+import { fieldModelDefaults, fieldRenderDefaults } from './defaults.js'
+import { EventWithPreventDefault, FieldChildren, FieldStatusFlags, StateCallback, VoidFunction } from '../types.js'
 
 export type FieldModelDefaults = typeof fieldModelDefaults
 export type FieldRenderDefaults = typeof fieldRenderDefaults
@@ -30,6 +30,15 @@ export type FieldProps = {
   message?: string
   placeholder?: string
   autocomplete?: string
+  autoComplete?: string
+  autoFocus?: boolean
+  list?: string
+  min?: number | string
+  max?: number | string
+  step?: number | string
+  minLength?: number
+  maxLength?: number
+  pattern?: string
   size?: number | string
   rows?: number
   cols?: number
@@ -44,6 +53,7 @@ export type FieldProps = {
   options?: SelectOption[]
   optionsClass?: string
   optionClass?: string
+  classes?: Record<string, string>
   resetOnSuccess?: boolean
   unvalidateOnSuccess?: boolean
   validateOnBlur?: boolean
@@ -57,12 +67,12 @@ export type FieldProps = {
   focusInvalidField?: boolean
   validMessage?: string | null
   handler?: FieldChangeHandler
-  prepareValue?: (input: FieldValue) => FieldValue
-  validate: FieldValidateFunction
-  onLoad: FieldContextFunction
+  prepareValue?: FieldPrepareFunction
+  validate?: FieldValidateFunction
+  onLoad?: FieldContextFunction
   onFocus?: FieldContextFunction
   onBlur?: FieldContextFunction
-  onChange: FieldContextFunction
+  onChange?: FieldContextFunction
   onValid?: FieldContextFunction
   onInvalid?: FieldContextFunction
   onUnvalidate?: FieldContextFunction
@@ -150,12 +160,21 @@ export type FieldResetter = {
   reset: () => void
 }
 
-export type FieldValidateFunction = (
-  value: FieldValue,
-  field: FieldContextItems,
-  resolve: FieldValidateResolve,
-  reject: FieldValidateReject
-) => void | FieldValidateResult | Promise<FieldValidateResult>
+// The validate and prepareValue functions are declared using method syntax
+// so that TypeScript checks their arguments bivariantly.  This allows a
+// function to declare a narrower value type, e.g. (value: string) => ...
+export type FieldValidateFunction<Value = FieldValue> = {
+  validate(
+    value: Value,
+    field: FieldContextItems,
+    resolve: FieldValidateResolve,
+    reject: FieldValidateReject
+  ): void | FieldValidateResult | Promise<FieldValidateResult>
+}['validate']
+
+export type FieldPrepareFunction<Value = FieldValue> = {
+  prepare(input: Value): FieldValue
+}['prepare']
 
 export type FieldValidateResult = FieldValue | FieldValidateResultObject
 export type FieldValidateResultObject = {
@@ -175,13 +194,15 @@ export type FieldValidator = (
   reject: (submit: FieldValidateResultObject) => void
 ) => void
 
-export type UseFieldWith<MoreItems=object> = FieldContextItems & MoreItems
+// MoreItems can add new properties or replace the type of existing ones
+export type UseFieldWith<MoreItems=object> =
+  Omit<FieldContextItems, keyof MoreItems> & MoreItems
 
-export interface UseFieldProps {
+export type UseFieldProps = {
   children?: FieldChildren
 }
 
-export interface FieldLayoutProps {
+export type FieldLayoutProps = {
   children?: ReactNode
 }
 

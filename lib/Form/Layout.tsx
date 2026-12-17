@@ -1,6 +1,6 @@
-import { Children, useForm } from './Context'
-import { formAttrs } from '../Utils'
-import { FormLayoutProps } from './types'
+import { Children, useForm } from './Context.js'
+import { formAttrs } from '../Utils.js'
+import { FormLayoutProps } from './types.js'
 
 export const FormLayout = ({
   children,

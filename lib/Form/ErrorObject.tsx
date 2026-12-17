@@ -1,4 +1,4 @@
-import { FormErrorObjectProps } from './types'
+import { FormErrorObjectProps } from './types.js'
 
 export const FormErrorObject = ({
   error

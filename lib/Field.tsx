@@ -1,8 +1,8 @@
-import usePrepareField from './Field/Prepare'
-import FieldLayout from './Field/Layout'
-import { useForm } from './Form/Context'
-import { Provider, Children }  from './Field/Context'
-import { FieldComponentProps } from './types'
+import usePrepareField from './Field/Prepare.js'
+import FieldLayout from './Field/Layout.js'
+import { useForm } from './Form/Context.js'
+import { Provider, Children }  from './Field/Context.js'
+import { FieldComponentProps } from './types.js'
 
 export const Field = ({
   name,

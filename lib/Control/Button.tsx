@@ -1,4 +1,4 @@
-import { FormButtonProps } from './types'
+import { FormButtonProps } from './types.js'
 
 export const Button = ({
   onClick,

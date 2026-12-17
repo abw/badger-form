@@ -1,11 +1,11 @@
 import { hasValue } from '@abw/badger-utils'
 import {
   CHANGED, DISABLED, FIELD_HAS_STATUS, FOCUS, FORM_HAS_STATUS, INVALID, SUBMITTED, SUBMITTING, VALID, VALIDATING
-} from './Constants'
+} from './Constants.js'
 import {
   FieldHasStatusProps, FieldStatusFlags, FieldStatusSets, FormHasStatusProps,
   FormStatusFlags, FormStatusSets, StatusFlags, StatusSets
-} from './types'
+} from './types.js'
 
 // Forms and fields maintain a status in their internal state which contains
 // boolean flags to indicate if the component is changed, valid, focussed,

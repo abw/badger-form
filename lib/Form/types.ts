@@ -1,15 +1,19 @@
-import { FormObject } from './Context'
-import { FieldContext } from '../Field/Context'
+import { FormObject } from './Context.js'
+import { FieldContext } from '../Field/Context.js'
 import { PropsWithRender } from '@abw/react-context'
-import { EventWithPreventDefault, FormChildren, FormStatusFlags, StateCallback } from '../types'
-import { FieldProps, FieldValue, FieldValues } from '../Field/types'
-import { formModelDefaults, formRenderDefaults } from './defaults'
+import { EventWithPreventDefault, FormChildren, FormStatusFlags, StateCallback } from '../types.js'
+import { FieldProps, FieldValue, FieldValues } from '../Field/types.js'
+import { formModelDefaults, formRenderDefaults } from './defaults.js'
 import { ReactNode } from 'react'
 
 export type FormModelDefaults = typeof formModelDefaults
 export type FormRenderDefaults = typeof formRenderDefaults
 
-export type FormProps = {
+export type FormProps<Values extends object = FieldValues> = {
+  id?: string
+  name?: string
+  action?: string
+  encType?: string
   // TODO
   // children
   fields?: FieldsSchemas
@@ -31,12 +35,12 @@ export type FormProps = {
   errorsTitle?: ErrorsTitle,
   errorsPrompt?: ErrorsPrompt,
   // validate?: (values: FieldValues, form: FormRenderProps) => Promise<FieldValues>
-  validate?: FormValidateFunction
+  validate?: FormValidateFunction<Values>
   onLoad?: (form: FormObject) => void
   onReset?: () => void
   onValid?: () => void
   // onSubmit?: (values: FieldValues, form: FormRenderProps) => FormSubmitResponse | Promise<FormSubmitResponse>
-  onSubmit?: FormSubmitHandler
+  onSubmit?: FormSubmitHandler<Values>
   onSuccess?: FormSuccessHandler
   onError?: FormErrorHandler
   onFailure?: FormErrorHandler
@@ -123,9 +127,9 @@ export type FormSubmitError = {
 }
 
 export type FormSubmitHandler<
-  Values extends FieldValues = FieldValues,
+  Values extends object = FieldValues,
   Response extends FormSubmitResponse = FormSubmitResponse
-> =  (values: Values, form: FormRenderProps)
+> =  (values: Values, form: UseFormWith<Values>)
   => Response | Promise<Response>
 
 export type FormSuccessHandler<
@@ -138,7 +142,12 @@ export type FormErrorHandler<
 > = (error: Error)
   => void
 
-export type FormValidateFunction = (values: FieldValues, form: FormRenderProps) => Promise<FieldValues>
+export type FormValidateFunction<Values extends object = FieldValues> =
+  (values: Values, form: UseFormWith<Values>) => Promise<Values>
+
+// The form context with a specific type for the form values
+export type UseFormWith<Values extends object = FieldValues> =
+  Omit<FormRenderProps, 'values'> & { values: Values }
 
 export type FormValidator = (
   resolve: (submit: FormSubmitData) => void,
@@ -150,23 +159,22 @@ export type FormValidatorResults = {
   errors: FormErrorItem[ ],
 }
 
-export interface FormLayoutProps {
+export type FormLayoutProps = {
   children?: FormChildren
 }
 
-export interface FormChangedProps {
+export type FormChangedProps = {
   children?: ReactNode
 }
 
-export interface FormStatusProps extends FormStatusFlags {
+export type FormStatusProps = FormStatusFlags & {
   any?: boolean
   all?: boolean
   not?: boolean
   children?: ReactNode
 }
 
-export interface FormDebugProps extends
-  Omit<FormDebugTableProps, 'rows' |'children'> {
+export type FormDebugProps = Omit<FormDebugTableProps, 'rows' |'children'> & {
   values?: boolean
   status?: boolean
   all?: boolean
@@ -179,30 +187,29 @@ export interface FormDebugProps extends
   statusTitleClass?: string
 }
 
-export interface FormDebugTableProps extends
-  Omit<FormDebugRowProps, 'name' | 'value'> {
+export type FormDebugTableProps = Omit<FormDebugRowProps, 'name' | 'value'> & {
   rows: [string, unknown][]
   children?: ReactNode
   color?: string
   tableClass?: string
 }
 
-export interface FormDebugRowProps {
+export type FormDebugRowProps = {
   name: string
   value: unknown
   keyClass?: string
   valueClass?: string
 }
 
-export interface FormDebugValueProps {
+export type FormDebugValueProps = {
   value?: unknown
 }
 
-export interface UseFormProps {
+export type UseFormProps = {
   children?: ReactNode
 }
 
-export interface FormErrorsProps {
+export type FormErrorsProps = {
   // form = useForm(),
   title?: ErrorsTitle
   prompt?: ErrorsPrompt
@@ -210,11 +217,11 @@ export interface FormErrorsProps {
   className?: string
 }
 
-export interface FormErrorProps {
+export type FormErrorProps = {
   error: FormErrorItem
 }
 
-export interface FormErrorObjectProps {
+export type FormErrorObjectProps = {
   error: FormErrorObjectItem
 }
 

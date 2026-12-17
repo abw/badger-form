@@ -1,13 +1,13 @@
 // import BaseContext from '../Context.js'
-import { FieldContext } from '../Field/Context'
+import { FieldContext } from '../Field/Context.js'
 import { formStatusSets } from '../Status.js'
-import { formModelDefaults } from './defaults'
+import { formDefaults, formModelDefaults } from './defaults.js'
 import { formFieldProperties } from '../Config.js'
 import { FieldValidateResultObject, FieldValue, FieldValues } from '../Field/types.js'
 import { callFunctions, stringToObject } from '../Utils.js'
 import { EventWithPreventDefault, FormStatusChange, StateCallback } from '../types.js'
 import {
-  Generator, Context as BaseContext, WithRequiredFrom
+  Generator, Context as BaseContext
 } from '@abw/react-context'
 import {
   doNothing, extract, isArray, isFunction, isObject, isString,
@@ -20,7 +20,8 @@ import {
 import {
   AddFormState, AddFormStateFn, FieldSchema, FormActions, FormConstructorProps,
   FormErrorObjectItem, FormProps, FormRenderProps, FormState, FormSubmitData,
-  FormSubmitError, FormSubmitResponse, FormValidator, FormValidatorResults
+  FormSubmitError, FormSubmitResponse, FormValidator, FormValidatorResults,
+  UseFormWith
 } from './types.js'
 // import { formModelDefaults } from './defaults.js'
 
@@ -56,19 +57,11 @@ export class FormObject extends BaseContext<
 
   mounted?: boolean
   fields: Record<string, FieldContext>
-  config: WithRequiredFrom<
-    FormProps,
-    typeof formModelDefaults
-  >
 
   constructor(
     props: FormConstructorProps
   ) {
     super(props)
-    this.config = {
-      ...formModelDefaults,
-      ...props
-    }
     this.fields = { }
 
     const {
@@ -77,7 +70,7 @@ export class FormObject extends BaseContext<
     } = props
     const initialValues = { ...hidden }
     const defaults = {
-      ...formModelDefaults,
+      ...formDefaults,
       ...this.props,
     }
 
@@ -364,7 +357,7 @@ export class FormObject extends BaseContext<
             this.debug(`Success response ok:${response?.ok} status:${response?.status}`)
             this.handleSuccess(response)
           }
-          else if (response.status && response?.status >= 400 && response.status <= 500) {
+          else if (response?.status && response.status >= 400 && response.status <= 500) {
             this.debug(`Error response status:${response?.status}`)
             this.handleError(response.data)
           }
@@ -439,7 +432,10 @@ export class FormObject extends BaseContext<
       },
       [ ] as FieldContext[]
     )
-    return this.props.focusInvalidField && fields.length
+    const {
+      focusInvalidField=formModelDefaults.focusInvalidField
+    } = this.props
+    return focusInvalidField && fields.length
       ? fields[0]
       : null
   }
@@ -486,7 +482,10 @@ export const {
   Provider, //: FormProvider,
   Consumer, //: FormConsumer,
   Children, //: FormChildren,
-  Use: useForm
+  Use
 } = generated
+
+export const useForm = <Values extends object = FieldValues>(): UseFormWith<Values> =>
+  Use() as UseFormWith<Values>
 
 export default generated

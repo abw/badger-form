@@ -1,10 +1,10 @@
-import DefaultLabel from './Label'
-import DefaultInput from './Input'
-import DefaultMessage from './Message'
-import Hidden from '../Input/Hidden'
-import { useField } from './Context'
-import { fieldClass } from '../Utils'
-import { FieldLayoutProps } from './types'
+import DefaultLabel from './Label.js'
+import DefaultInput from './Input.js'
+import DefaultMessage from './Message.js'
+import Hidden from '../Input/Hidden.js'
+import { useField } from './Context.js'
+import { fieldClass } from '../Utils.js'
+import { FieldLayoutProps } from './types.js'
 
 export const Layout = ({
   children

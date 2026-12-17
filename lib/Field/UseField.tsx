@@ -1,5 +1,5 @@
-import { Children } from './Context'
-import { UseFieldProps } from './types'
+import { Children } from './Context.js'
+import { UseFieldProps } from './types.js'
 
 export const UseField = ({
   children

@@ -1,8 +1,8 @@
-import Reset  from './Reset'
-import Submit from './Submit'
-import { flexGapSpaceClasses } from '../Utils'
-import { CONTROLS } from '../Constants'
-import { FormResetSubmitProps } from './types'
+import Reset  from './Reset.js'
+import Submit from './Submit.js'
+import { flexGapSpaceClasses } from '../Utils.js'
+import { CONTROLS } from '../Constants.js'
+import { FormResetSubmitProps } from './types.js'
 
 export const ResetSubmit = ({
   className,

@@ -16,7 +16,7 @@ export const Radio = () => {
     disabled,
     tabIndex,
     onChange,
-    // handler=Handlers[type]||Handlers.default
+    handler,
   } = field
   const attrs = inputAttrs(field)
 
@@ -51,9 +51,9 @@ export const Radio = () => {
                 ref={ref as React.RefObject<HTMLInputElement>}
                 aria-disabled={disabled}
                 tabIndex={disabled ? -1 : tabIndex}
-                // onChange={handler(field)}
-                onChange={e => onChange(e.target.value)}
+                onChange={handler ? handler(field) : e => onChange(e.target.value)}
                 {...attrs}
+                autoFocus={focus && Boolean(attrs.autoFocus)}
                 id={id}
                 checked={checked}
                 value={option.value ?? undefined}

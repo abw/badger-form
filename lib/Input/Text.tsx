@@ -1,8 +1,6 @@
 import { inputClasses, inputAttrs } from '../Utils.js'
 import { useField } from '../Field/Context.js'
 import { TEXT } from '../Constants.js'
-// import Handlers from './Handlers'
-// import { FieldChangeHandler } from '../Field/types.js'
 
 export const Text = () => {
   const field = useField()
@@ -13,9 +11,7 @@ export const Text = () => {
     inputRef,
     onFocus,
     onBlur,
-    //handler = (
-    //  Handlers[type as keyof typeof Handlers] || Handlers.default
-    //) as FieldChangeHandler<HTMLInputElement>
+    handler,
   } = field
   const attrs = inputAttrs(field)
 
@@ -29,8 +25,7 @@ export const Text = () => {
       tabIndex={disabled ? -1 : tabIndex}
       onFocus={onFocus}
       onBlur={onBlur}
-      // onChange={handler(field)}
-      onChange={e => field.onChange(e.target.value)}
+      onChange={handler ? handler(field) : e => field.onChange(e.target.value)}
       {...attrs}
     />
   )

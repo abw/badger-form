@@ -1,5 +1,5 @@
 import { ChangeEvent } from 'react'
-import { FieldChangeHandler, FieldContextItems } from '../Field/types'
+import { FieldChangeHandler, FieldContextItems } from '../Field/types.js'
 
 export const defaultHandler: FieldChangeHandler<HTMLInputElement> = (field: FieldContextItems) =>
   (e: ChangeEvent<HTMLInputElement>) => field.onChange(e.target.value)

@@ -1,6 +1,6 @@
-import { inputClasses, inputAttrs } from '../Utils'
-import { useField } from '../Field/Context'
-import { INPUT, NO_HOVER } from '../Constants'
+import { inputClasses, inputAttrs } from '../Utils.js'
+import { useField } from '../Field/Context.js'
+import { INPUT, NO_HOVER } from '../Constants.js'
 
 export const Static = () => {
   const field = useField()

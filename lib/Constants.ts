@@ -1,4 +1,4 @@
-import { CommonContextStatus, FieldContextStatus, FormContextStatus } from './types'
+import { CommonContextStatus, FieldContextStatus, FormContextStatus } from './types.js'
 
 export const BLANK        = ''
 export const BLUR         = 'blur'
@@ -34,7 +34,7 @@ export const VALIDATING   = 'validating'
 export const INPUT_ATTRS  = [
   'id', 'name', 'type', 'value', 'checked', 'disabled', 'placeholder',
   'autoComplete', 'onFocus', 'onBlur', 'size', 'rows', 'min', 'max', 'step',
-  'minLength', 'maxLength', 'pattern', 'list'
+  'minLength', 'maxLength', 'pattern', 'list', 'autoFocus'
 ]
 export const FORM_ATTRS = [
   'id', 'name', 'action', 'method', 'encType'

@@ -1,6 +1,6 @@
-import { useForm } from './Context'
+import { useForm } from './Context.js'
 import { hasValue, isSimple } from '@abw/badger-utils'
-import { FormDebugProps, FormDebugRowProps, FormDebugTableProps, FormDebugValueProps } from './types'
+import { FormDebugProps, FormDebugRowProps, FormDebugTableProps, FormDebugValueProps } from './types.js'
 
 export const Debug = ({
   values=true,

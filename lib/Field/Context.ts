@@ -1,22 +1,22 @@
 import { createRef } from 'react'
-import { FormRenderProps } from '../Form/types'
-import { fieldStatusSets } from '../Status'
-import { callFunctions, lengthEmpty } from '../Utils'
-import { EventWithPreventDefault, FieldStatusChange, StateCallback } from '../types'
-import { fieldDefaults, fieldModelDefaults } from './defaults'
+import { FormRenderProps } from '../Form/types.js'
+import { fieldStatusSets } from '../Status.js'
+import { callFunctions, lengthEmpty } from '../Utils.js'
+import { EventWithPreventDefault, FieldStatusChange, StateCallback } from '../types.js'
+import { fieldDefaults, fieldModelDefaults } from './defaults.js'
 import { doNothing, isFunction, isObject, isString } from '@abw/badger-utils'
 import { Generator, Context as BaseContext, WithRequiredFrom } from '@abw/react-context'
 import {
   BLUR, CHANGED, DISABLED, ENABLED, FOCUS, INVALID, RESET, RESET_DISABLED,
   UNVALIDATED, VALID, VALIDATING
-} from '../Constants'
+} from '../Constants.js'
 import {
   AddFieldState, AddFieldStateFn, FieldActions, FieldConstructorProps,
   FieldContextFunction, FieldOnHandler, FieldOnHandlers, FieldProps,
   FieldContextItems, FieldResetter, FieldState, FieldValidateFunction,
   FieldValidateReject, FieldValidateResolve, FieldValidateResultObject,
   FieldValidator, FieldValue, InputType, UseFieldWith
-} from './types'
+} from './types.js'
 
 export class FieldContext extends BaseContext<
   FieldProps,
@@ -56,20 +56,10 @@ export class FieldContext extends BaseContext<
   inputRef: React.RefObject<InputType|null>
   resetRef: React.RefObject<FieldResetter|null>
 
-  config: WithRequiredFrom<
-    FieldProps,
-    typeof fieldModelDefaults
-  >
-
   constructor(
     props: FieldConstructorProps
   ) {
     super(props)
-    this.config = {
-      ...fieldDefaults,
-      ...props
-    }
-
     this.name = props.name
 
     const { value } = props
@@ -104,6 +94,14 @@ export class FieldContext extends BaseContext<
     // if (this.props.onLoad) {
     // this.props.onLoad(this)
     // }
+  }
+  // a getter so that we always see the current props, not those that the
+  // field was first mounted with
+  get config(): WithRequiredFrom<FieldProps, typeof fieldModelDefaults> {
+    return {
+      ...fieldDefaults,
+      ...this.props
+    }
   }
   contextFunction(fn?: FieldContextFunction) : FieldOnHandler {
     return fn
@@ -462,6 +460,6 @@ export const {
 } = generated
 
 export const useField = <MoreItems=object>(): UseFieldWith<MoreItems> =>
-  Use() as UseFieldWith<MoreItems>
+  Use() as unknown as UseFieldWith<MoreItems>
 
 export default generated

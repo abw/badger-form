@@ -1,5 +1,5 @@
-import { useField } from '../Field/Context'
-import { inputClasses } from '../Utils'
+import { useField } from '../Field/Context.js'
+import { inputClasses } from '../Utils.js'
 
 export const TextArea = () => {
   const field = useField()
@@ -13,6 +13,10 @@ export const TextArea = () => {
     tabIndex,
     placeholder,
     autocomplete,
+    autoComplete=autocomplete,
+    autoFocus,
+    minLength,
+    maxLength,
     onFocus,
     onBlur,
     // onSelect,
@@ -24,12 +28,15 @@ export const TextArea = () => {
       ref={inputRef as React.RefObject<HTMLTextAreaElement>}
       className={inputClasses(field)}
       name={name}
-      value={String(value)}
+      value={String(value ?? '')}
       disabled={disabled}
       aria-disabled={disabled}
       tabIndex={disabled ? -1 : tabIndex}
       placeholder={placeholder}
-      autoComplete={autocomplete}
+      autoComplete={autoComplete}
+      autoFocus={autoFocus}
+      minLength={minLength}
+      maxLength={maxLength}
       onChange={e => field.onChange(e.target.value)}
       onFocus={onFocus}
       onBlur={onBlur}

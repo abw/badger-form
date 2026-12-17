@@ -1,5 +1,6 @@
-import { inputAttrs, inputClasses, selectValue, valueOption } from '../Utils'
-import { useField } from '../Field/Context'
+import { inputAttrs, inputClasses, selectValue, valueOption } from '../Utils.js'
+import { useField } from '../Field/Context.js'
+import { isBoolean } from '@abw/badger-utils'
 
 export const Select = () => {
   const field = useField()
@@ -13,9 +14,14 @@ export const Select = () => {
     onChange,
     options=[],
     optionClass='option',
-    // handler=Handlers.select
+    handler,
   } = field
   const attrs = inputAttrs(field)
+  // a boolean value is matched against boolean options when there are any,
+  // otherwise selectValue() maps it to 1 or 0
+  const hasBooleanOption = isBoolean(value) && options.some(
+    option => (valueOption(option).value as unknown) === value
+  )
 
   return (
     <select
@@ -23,10 +29,9 @@ export const Select = () => {
       aria-disabled={disabled}
       tabIndex={disabled ? -1 : tabIndex}
       className={inputClasses(field)}
-      // onChange={handler(field)}
-      onChange={e => onChange(e.target.value)}
+      onChange={handler ? handler(field) : e => onChange(e.target.value)}
       {...attrs}
-      value={selectValue(value)}
+      value={hasBooleanOption ? String(value) : selectValue(value)}
       required={required || Boolean(placeholder)}  // allows styling via :invalid for placeholder
     >
       { Boolean(placeholder) &&

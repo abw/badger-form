@@ -1,7 +1,7 @@
-import Field from './Field'
+import Field from './Field.js'
 import { isBoolean, splitList } from '@abw/badger-utils'
-import { gridGapClasses } from './Utils'
-import { FieldsComponentProps } from './types'
+import { gridGapClasses } from './Utils.js'
+import { FieldsComponentProps } from './types.js'
 
 export const Fields = ({
   names,

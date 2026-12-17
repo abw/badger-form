@@ -1,7 +1,7 @@
-import { FORM_ATTRS, INPUT_ATTRS } from './Constants'
-import { FieldValue, SelectOptionObject } from './Field/types'
+import { FORM_ATTRS, INPUT_ATTRS } from './Constants.js'
+import { FieldValue, SelectOptionObject } from './Field/types.js'
 import { hasValue, isArray, isBoolean, isNumber, isObject, isString, noValue } from '@abw/badger-utils'
-import { CSSClassHash, CSSClassItem, CSSClassProps, FlexGridProps, VoidFunction } from './types'
+import { CSSClassHash, CSSClassItem, CSSClassProps, FlexGridProps, VoidFunction } from './types.js'
 
 /**
  * Coerces a non-array value into a single element array.

@@ -1,7 +1,7 @@
 import { isBoolean, isNumber } from '@abw/badger-utils'
-import { useField } from '../Field/Context'
+import { useField } from '../Field/Context.js'
 
-export interface HiddenProps {
+export type HiddenProps = {
   name?: string
   value?: boolean | number | string
 }
@@ -17,7 +17,7 @@ export const Hidden = (props: HiddenProps) => {
           ? (value ? 1 : 0)
           : isNumber(value)
             ? value
-            : String(value)
+            : String(value ?? '')
       }
     />
   )

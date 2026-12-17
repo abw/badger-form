@@ -1,10 +1,11 @@
-import { useField } from './Context'
+import { useField } from './Context.js'
+import { selectClass } from '../Utils.js'
 
 export const Message = () => {
-  const { help, message, messageClass } = useField()
+  const { help, message, messageClass, classes } = useField()
   const text = message ?? help
   return text
-    ? <div className={messageClass}>{text}</div>
+    ? <div className={selectClass(classes, 'help', messageClass)}>{text}</div>
     : null
 }
 

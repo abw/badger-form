@@ -1,7 +1,7 @@
 import { useId } from 'react'
-import { BLANK } from '../Constants'
-import { FieldProps } from './types'
-import { FieldSpecProps } from '../Form/types'
+import { BLANK } from '../Constants.js'
+import { FieldProps } from './types.js'
+import { FieldSpecProps } from '../Form/types.js'
 
 type UsePrepareProps = Omit<
   FieldProps, 'form'

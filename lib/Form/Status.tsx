@@ -1,6 +1,6 @@
-import { useForm } from './Context'
-import { formHasStatus } from '../Status'
-import { FormStatusProps } from './types'
+import { useForm } from './Context.js'
+import { formHasStatus } from '../Status.js'
+import { FormStatusProps } from './types.js'
 
 export const Status = ({
   children,

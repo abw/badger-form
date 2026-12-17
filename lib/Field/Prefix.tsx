@@ -1,5 +1,5 @@
-import { useField } from './Context'
-import { classes } from '../Utils'
+import { useField } from './Context.js'
+import { classes } from '../Utils.js'
 
 export const Prefix = () => {
   const { prefix, prefixClass } = useField()

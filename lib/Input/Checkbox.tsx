@@ -1,7 +1,5 @@
 import { classes, inputAttrs, inputClasses } from '../Utils.js'
 import { useField } from '../Field/Context.js'
-// import Handlers from './Handlers.js'
-// import { FieldChangeHandler } from '../Field/types.js'
 
 export const Checkbox = () => {
   const field=useField()
@@ -19,10 +17,8 @@ export const Checkbox = () => {
     round,
     square,
     inputRef,
-    onChange
-    //handler = (
-    //  Handlers[type as keyof typeof Handlers] || Handlers.default
-    //) as FieldChangeHandler<HTMLInputElement>
+    onChange,
+    handler
   } = field
   const attrs = inputAttrs(field)
   const labelClassName = classes(
@@ -37,8 +33,7 @@ export const Checkbox = () => {
         ref={inputRef as React.RefObject<HTMLInputElement>}
         aria-disabled={disabled}
         tabIndex={disabled ? -1 : tabIndex}
-        // onChange={handler(field)}
-        onChange={e => onChange(e.target.checked)}
+        onChange={handler ? handler(field) : e => onChange(e.target.checked)}
         className={inputClasses(field, { round, square })}
         {...attrs}
         checked={Boolean(value)}

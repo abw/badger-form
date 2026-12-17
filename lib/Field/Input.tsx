@@ -1,8 +1,8 @@
 import Inputs from './Inputs.js'
-import { getInputType } from '../Input/index'
-import { useField } from './Context'
+import { getInputType } from '../Input/index.js'
+import { useField } from './Context.js'
 import { hasValue } from '@abw/badger-utils'
-import { RADIO, TEXT } from '../Constants'
+import { RADIO, TEXT } from '../Constants.js'
 
 export const Input = () => {
   const field = useField()

@@ -1,5 +1,5 @@
-import { Children } from './Context'
-import { UseFormProps } from './types'
+import { Children } from './Context.js'
+import { UseFormProps } from './types.js'
 
 export const UseForm = ({
   children

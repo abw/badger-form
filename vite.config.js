@@ -23,7 +23,7 @@ export default defineConfig({
     globals: true,
     setupFiles: './test/setup.ts',
     include: ['test/**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
-    exclude: ['test/setup.ts', 'test/lib'],
+    exclude: ['test/setup.ts', 'test/lib', 'test/types'],
     coverage: {
       provider: 'v8',
       reporter: ['html'],

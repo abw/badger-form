@@ -1,5 +1,5 @@
-import Status from './Status'
-import { FormChangedProps } from './types'
+import Status from './Status.js'
+import { FormChangedProps } from './types.js'
 
 export const Changed = ({
   children

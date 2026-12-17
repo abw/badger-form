@@ -1,5 +1,5 @@
-import { FormCancelProps } from './types'
-import DefaultButton from './Button'
+import { FormCancelProps } from './types.js'
+import DefaultButton from './Button.js'
 
 export const Cancel = ({
   text='Cancel',

@@ -1,6 +1,6 @@
-import { useField } from './Context'
-import { REQUIRED, OPTIONAL } from '../Constants'
-import { LabelCSSProperties } from './types'
+import { useField } from './Context.js'
+import { REQUIRED, OPTIONAL } from '../Constants.js'
+import { LabelCSSProperties } from './types.js'
 
 export const Label = () => {
   const {

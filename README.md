@@ -1,7 +1,7 @@
 # badger-form
 
 This is a React form library built on the styles provided by
-[badger-css](https://abw.github.io/badger-css/).
+[badger-css](https://badgerpower.com/badger-css/).
 
 It is a work in progress.  Use at your own risk.
 
@@ -29,7 +29,7 @@ import { Form, Field, Submit } from '@abw/badger-form'
 
 ## Documentation
 
-Documentation and examples can be found at https://abw.github.io/badger-form/
+Documentation and examples can be found at https://badgerpower.com/badger-form/
 
 Please be warned that this is a work in progress.
 

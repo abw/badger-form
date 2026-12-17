@@ -3,6 +3,7 @@ export * from './Checkbox'
 export * from './Hidden'
 export * from './Radio'
 export * from './Select'
+export * from './Static'
 export * from './Text'
 export * from './Textarea'
 
@@ -11,6 +12,7 @@ import Checkbox from './Checkbox'
 import Hidden   from './Hidden'
 import Radio    from './Radio'
 import Select   from './Select'
+import Static   from './Static'
 import Text     from './Text'
 import TextArea from './Textarea'
 
@@ -23,6 +25,7 @@ export const InputTypes: InputTypesTable  = {
   hidden:   Hidden,
   radio:    Radio,
   select:   Select,
+  static:   Static,
   text:     Text,
   textarea: TextArea,
 }

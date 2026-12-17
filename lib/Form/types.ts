@@ -1,8 +1,5 @@
-import { FormObject } from './Context.js'
-import { FieldContext } from '../Field/Context.js'
-import { PropsWithRender } from '@abw/react-context'
 import { EventWithPreventDefault, FormChildren, FormStatusFlags, StateCallback } from '../types.js'
-import { FieldProps, FieldValue, FieldValues } from '../Field/types.js'
+import { FieldHandle, FieldProps, FieldValue, FieldValues } from '../Field/types.js'
 import { formModelDefaults, formRenderDefaults } from './defaults.js'
 import { ReactNode } from 'react'
 
@@ -74,7 +71,7 @@ export type FormStateSetter = (state?: AddFormState, callback?: StateCallback) =
 export type FormActions = {
   // TODO: more
   fieldSpec: (name: string, props: Partial<FieldProps>) => FieldSpecProps
-  attachField: (name: string, field: FieldContext) => void
+  attachField: (name: string, field: FieldHandle) => void
   detachField: (name: string) => void
   reset: () => void
   submit: (event?: EventWithPreventDefault) => void
@@ -104,11 +101,6 @@ export type FormRenderProps =
   Omit<FormProps, 'validate'> &
   Omit<FormState, 'submit'> &
   FormActions
-
-export type FormConstructorProps = PropsWithRender<
-  FormProps,
-  FormRenderProps
->
 
 export type FormSubmitData = {
   values: FieldValues,
@@ -144,6 +136,10 @@ export type FormErrorHandler<
 
 export type FormValidateFunction<Values extends object = FieldValues> =
   (values: Values, form: UseFormWith<Values>) => Promise<Values>
+
+// The form passed to the onLoad() and onSuccess() handlers.  It always
+// reflects the current state of the form.
+export type FormObject = FormRenderProps
 
 // The form context with a specific type for the form values
 export type UseFormWith<Values extends object = FieldValues> =

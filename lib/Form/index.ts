@@ -1,4 +1,4 @@
-export { useForm, FormObject, default as FormContext } from './Context.js'
+export { useForm, default as FormContext } from './Context.js'
 export * from './Changed.js'
 export * from './Debug.js'
 export * from './Error.js'

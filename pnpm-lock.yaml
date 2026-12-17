@@ -8,9 +8,9 @@ importers:
 
   .:
     dependencies:
-      '@abw/react-context':
-        specifier: ^3.0.0
-        version: 3.0.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@abw/react-model':
+        specifier: ^1.0.2
+        version: 1.0.2(react@19.3.1)
       react:
         specifier: ^18.2.0 || ^19.0.0
         version: 19.3.1
@@ -181,6 +181,11 @@ packages:
     peerDependencies:
       react: ^18.2.0 || ^19.0.0
       react-dom: ^18.2.0 || ^19.0.0
+
+  '@abw/react-model@1.0.2':
+    resolution: {integrity: sha512-1ogU38Z+q1Gkzfl1WIAM2HaJeijtJGy4xXGZe7UQZIVZ2zI5jk2ROUIh7/ZS7FA5IlOscPJrh408Wtyj6mg/Kg==}
+    peerDependencies:
+      react: ^18.2.0 || ^19.0.0
 
   '@abw/react-night-and-day@1.0.0':
     resolution: {integrity: sha512-MFLvGLcBFM4wBuNNwya2bAsmeGJMDFsJRcDgb6MLAzD6EoT0F65W1K3KhQFn/3ysUq3COQ2GxogbNYvrMtH6ug==}
@@ -3494,6 +3499,10 @@ snapshots:
     dependencies:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
+
+  '@abw/react-model@1.0.2(react@19.3.1)':
+    dependencies:
+      react: 19.3.1
 
   '@abw/react-night-and-day@1.0.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:

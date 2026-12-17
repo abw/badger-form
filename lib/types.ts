@@ -5,7 +5,7 @@ import {
 } from './Constants.js'
 import { FieldProps, FieldContextItems, FieldValues } from './Field/types.js'
 import { FieldSchema, FormProps, FormRenderProps } from './Form/types.js'
-import { RenderChild } from '@abw/react-context'
+import { RenderChild } from '@abw/react-model'
 
 /**
   The form and field contexts maintain a status: { ... } object which

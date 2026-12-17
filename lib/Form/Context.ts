@@ -1,170 +1,113 @@
-// import BaseContext from '../Context.js'
-import { FieldContext } from '../Field/Context.js'
-import { formStatusSets } from '../Status.js'
-import { formDefaults, formModelDefaults } from './defaults.js'
-import { formFieldProperties } from '../Config.js'
-import { FieldValidateResultObject, FieldValue, FieldValues } from '../Field/types.js'
-import { callFunctions, stringToObject } from '../Utils.js'
-import { EventWithPreventDefault, FormStatusChange, StateCallback } from '../types.js'
-import {
-  Generator, Context as BaseContext
-} from '@abw/react-context'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { Model, debugFunction } from '@abw/react-model'
 import {
   doNothing, extract, isArray, isFunction, isObject, isString,
   noValue
 } from '@abw/badger-utils'
+import { useModelState, useStableFunctions } from '../Model.js'
+import { formStatusSets } from '../Status.js'
+import { formDefaults, formModelDefaults } from './defaults.js'
+import { formFieldProperties } from '../Config.js'
+import { FieldHandle, FieldValidateResultObject, FieldValue, FieldValues } from '../Field/types.js'
+import { callFunctions, stringToObject } from '../Utils.js'
+import { EventWithPreventDefault, FormStatusChange, StateCallback } from '../types.js'
 import {
   CHANGED, FULFILLED, INVALID, RESET, SUBMITTED, SUBMITTING,
   UNVALIDATED, VALID, VALIDATING
 } from '../Constants.js'
 import {
-  AddFormState, AddFormStateFn, FieldSchema, FormActions, FormConstructorProps,
-  FormErrorObjectItem, FormProps, FormRenderProps, FormState, FormSubmitData,
-  FormSubmitError, FormSubmitResponse, FormValidator, FormValidatorResults,
-  UseFormWith
+  AddFormState, AddFormStateFn, FieldSchema, FormErrorObjectItem, FormProps,
+  FormRenderProps, FormState, FormSubmitData, FormSubmitError,
+  FormSubmitResponse, FormValidator, FormValidatorResults, UseFormWith
 } from './types.js'
-// import { formModelDefaults } from './defaults.js'
 
-export class FormObject extends BaseContext<
-  FormProps,
-  FormState,
-  FormActions,
-  FormRenderProps
-> {
-  // static newStatus    = newFormStatus
-  static debug        = false
-  static debugPrefix  = 'Form > '
-  static debugColor   = 'rebeccapurple'
-  static actions      = [
-    'fieldSpec', 'attachField', 'detachField',
-    'setFocus',
-    'reset',
-    'validate', 'unvalidate',
-    'submit',
-    'setValue', 'setValues', 'setHidden',
-    // should this be kept internal?
-    'setStatus',
-    'setResetState',
-    'setChangedState',
-    'setValidatingState',
-    'setValidState',
-    'setInvalidState',
-    'setUnvalidatedState',
-    'setSubmittingState',
-    'setSubmittedState',
-    'handleError'
-  ]
+const useFormModel = (props: FormProps): FormRenderProps => {
+  const propsRef = useRef(props)
+  propsRef.current = props
 
-  mounted?: boolean
-  fields: Record<string, FieldContext>
+  const debug = debugFunction({
+    debug:       props.debug,
+    debugPrefix: 'Form > ',
+    debugColor:  'rebeccapurple'
+  })
 
-  constructor(
-    props: FormConstructorProps
-  ) {
-    super(props)
-    this.fields = { }
+  const fieldsRef = useRef<Record<string, FieldHandle>>({ })
 
-    const {
-      // fields={ },
-      hidden={ }
-    } = props
-    const initialValues = { ...hidden }
-    const defaults = {
-      ...formDefaults,
-      ...this.props,
-    }
+  // A stable object, always up to date, which is passed to onLoad() and
+  // onSuccess() so that they can hold on to it
+  const [handle] = useState(() => ({ }) as FormRenderProps)
 
-    this.state = {
-      // ...formDefaultProperties,
-      ...defaults,
-      ...this.state,
-      initialValues,
-      status: formStatusSets.reset,
-      values: { ...initialValues },
-      errors: [ ],
-      error: null
-    }
+  const { stateRef, mountedRef, setState } = useModelState<FormState>(
+    () => {
+      const initialValues = { ...props.hidden }
+      return {
+        initialValues,
+        status: formStatusSets.reset,
+        values: { ...initialValues },
+        errors: [ ],
+        error: null
+      }
+    },
+    () => Object.assign(handle, getContext())
+  )
 
-    if (this.props.onLoad) {
-      this.props.onLoad(this)
-    }
-  }
-  componentDidMount() {
-    this.debug('componentDidMount()')
-    this.mounted = true
-  }
-  componentWillUnmount() {
-    this.debug('componentWillUnmount()')
-    this.mounted = false
-  }
+  const getContext = (): FormRenderProps => ({
+    ...formDefaults,
+    ...propsRef.current,
+    ...stateRef.current,
+    ...actions
+  } as unknown as FormRenderProps)
 
   //--------------------------------------------------------------------------
   // Status
   //--------------------------------------------------------------------------
-  setStatus(
+  const setStatus = (
     status: FormStatusChange,
     addState: AddFormState = {},
     callback: StateCallback = doNothing
-  ) {
-    if (! this.mounted) {
-      return
-    }
-    this.setState(
-      oldState => ({
-        ...(
-          isFunction<AddFormStateFn>(addState)
-            ? addState(oldState) as FormState   // Annoyingly required because
-            : addState as FormState             // Partial<...> allows undefined
-        ),
-        status: {
-          ...oldState.status,
-          ...(formStatusSets[status] || { [status]: true })
-        },
-      }),
-      callback
-    )
-  }
-  setResetState(state?: AddFormState, callback?: StateCallback) {
-    this.setStatus(RESET, state, callback)
-  }
-  setChangedState(state?: AddFormState, callback?: StateCallback) {
-    this.setStatus(CHANGED, state, callback)
-  }
-  setValidatingState(state?: AddFormState, callback?: StateCallback) {
-    this.setStatus(VALIDATING, state, callback)
-  }
-  setInvalidState(state?: AddFormState, callback?: StateCallback) {
-    this.setStatus(INVALID, state, callback)
-  }
-  setValidState(state?: AddFormState, callback?: StateCallback) {
-    this.setStatus(VALID, state, callback)
-  }
-  setUnvalidatedState(state?: AddFormState, callback?: StateCallback) {
-    this.setStatus(UNVALIDATED, state, callback)
-  }
-  setSubmittingState(state?: AddFormState, callback?: StateCallback) {
-    this.setStatus(SUBMITTING, state, callback)
-  }
-  setSubmittedState(state?: AddFormState, callback?: StateCallback) {
-    this.setStatus(SUBMITTED, state, callback)
-  }
+  ) => setState(
+    oldState => ({
+      ...(
+        isFunction<AddFormStateFn>(addState)
+          ? addState(oldState)
+          : addState
+      ),
+      status: {
+        ...oldState.status,
+        ...(formStatusSets[status] || { [status]: true })
+      },
+    }),
+    callback
+  )
+  const statusSetter = (status: FormStatusChange) =>
+    (state?: AddFormState, callback?: StateCallback) =>
+      setStatus(status, state, callback)
+
+  const setResetState       = statusSetter(RESET)
+  const setChangedState     = statusSetter(CHANGED)
+  const setValidatingState  = statusSetter(VALIDATING)
+  const setInvalidState     = statusSetter(INVALID)
+  const setValidState       = statusSetter(VALID)
+  const setUnvalidatedState = statusSetter(UNVALIDATED)
+  const setSubmittingState  = statusSetter(SUBMITTING)
+  const setSubmittedState   = statusSetter(SUBMITTED)
 
   // Fields
-  fieldSpec(name: string, props: FieldSchema) {
-    const defaults = this.props.fields?.[name] ?? { }
-    const value    = props.value ?? this.props.values?.[name]
+  const fieldSpec = (name: string, props: FieldSchema) => {
+    const defaults = propsRef.current.fields?.[name] ?? { }
+    const value    = props.value ?? propsRef.current.values?.[name]
     return {
       name,
-      ...extract(this.props, formFieldProperties),
+      ...extract(propsRef.current, formFieldProperties),
       ...defaults,
       ...props,
       value
     }
   }
-  attachField(name: string, field: FieldContext) {
-    this.debug(`attaching ${name} field`)
-    this.fields[name] = field
-    this.setState(
+  const attachField = (name: string, field: FieldHandle) => {
+    debug(`attaching ${name} field`)
+    fieldsRef.current[name] = field
+    setState(
       state => ({
         values: {
           ...state.values,
@@ -173,48 +116,48 @@ export class FormObject extends BaseContext<
       })
     )
   }
-  detachField(name: string) {
-    this.debug(`detaching ${name} field`)
-    delete this.fields[name]
+  const detachField = (name: string) => {
+    debug(`detaching ${name} field`)
+    delete fieldsRef.current[name]
   }
 
 
   //--------------------------------------------------------------------------
   // Field focus
   //--------------------------------------------------------------------------
-  setFocus(name: string, event?: EventWithPreventDefault) {
+  const setFocus = (name: string, event?: EventWithPreventDefault) => {
     event?.preventDefault()
-    this.fields[name]?.setFocus()
+    fieldsRef.current[name]?.setFocus()
   }
 
   //--------------------------------------------------------------------------
   // Set/Reset
   //--------------------------------------------------------------------------
-  reset(e?: EventWithPreventDefault) {
-    if (! this.mounted) {
+  const reset = (e?: EventWithPreventDefault) => {
+    if (! mountedRef.current) {
       return
     }
-    this.debug('reset()')
+    debug('reset()')
     e?.preventDefault()
-    this.resetFields()
-    this.setResetState(
+    resetFields()
+    setResetState(
       {
         errors: [ ],
         error: null,
       },
-      this.props.onReset
+      propsRef.current.onReset
     )
   }
-  resetFields() {
-    this.debug('resetFields()')
-    Object.values(this.fields).forEach(
+  const resetFields = () => {
+    debug('resetFields()')
+    Object.values(fieldsRef.current).forEach(
       field => field.reset()
     )
   }
-  setValue(name: string, value: FieldValue) {
+  const setValue = (name: string, value: FieldValue) => {
     // JFDI - called by fields when they change
-    this.debug(`setValue(${name}, ${value})`)
-    this.setChangedState(
+    debug(`setValue(${name}, ${value})`)
+    setChangedState(
       state => ({
         ...state,
         values: {
@@ -224,51 +167,51 @@ export class FormObject extends BaseContext<
       })
     )
   }
-  setValues(values: FieldValues, event?: EventWithPreventDefault) {
-    this.debug('setValues():', values)
+  const setValues = (values: FieldValues, event?: EventWithPreventDefault) => {
+    debug('setValues():', values)
     event?.preventDefault()
     Object.entries(values).forEach(
-      ([name, value]) => this.fields[name]?.setValue(value)
+      ([name, value]) => fieldsRef.current[name]?.setValue(value)
     )
   }
-  setHidden(values: FieldValues) {
+  const setHidden = (values: FieldValues) => {
     const hidden = {
-      ...this.state.hidden,
+      ...stateRef.current.hidden,
       ...values
     }
-    this.setState({ hidden })
+    setState( () => ({ hidden }) )
   }
 
   //--------------------------------------------------------------------------
   // Submit
   //--------------------------------------------------------------------------
-  submit(event?: EventWithPreventDefault) {
-    this.debug('submit()')
+  const submit = (event?: EventWithPreventDefault) => {
+    debug('submit()')
     event?.preventDefault()
-    this.validate()
-      .then( submit => this.handleSubmit(submit) )
-      .catch( submit => this.debug('Form is NOT valid:', submit) )
+    validate()
+      .then( submit => handleSubmit(submit) )
+      .catch( submit => debug('Form is NOT valid:', submit) )
   }
 
-  async validate(): Promise<FormSubmitData> {
-    this.debug('validate()')
-    this.setValidatingState()
+  const validate = async (): Promise<FormSubmitData> => {
+    debug('validate()')
+    setValidatingState()
 
-    return new Promise<FormSubmitData>( this.validator() )
+    return new Promise<FormSubmitData>( validator() )
       .then(
         submit => {
-          this.debug('validate passed: ', submit)
-          this.setValidState(
+          debug('validate passed: ', submit)
+          setValidState(
             { submit, error: null, errors: [ ] },
-            this.props.onValid
+            propsRef.current.onValid
           )
           return submit
         }
       )
       .catch(
         submit => {
-          this.debug('validate failed: ', submit)
-          this.handleError({
+          debug('validate failed: ', submit)
+          handleError({
             error: submit.error, errors: submit.errors
           })
           throw submit
@@ -276,9 +219,9 @@ export class FormObject extends BaseContext<
       )
   }
 
-  validator(): FormValidator {
+  const validator = (): FormValidator => {
     return (resolve, reject) => Promise.allSettled(
-      Object.values(this.fields).map(
+      Object.values(fieldsRef.current).map(
         field => field.validate()
       )
     )
@@ -301,22 +244,22 @@ export class FormObject extends BaseContext<
             return submit
           },
           {
-            values: { ...this.state.values },
+            values: { ...stateRef.current.values },
             errors: [ ],
           } as FormValidatorResults
         )
       )
       .then(
         submit => {
-          this.debug('field validation complete: ', submit)
+          debug('field validation complete: ', submit)
           if (submit.errors?.length) {
-            this.debug('errors detected, rejecting: ', submit)
+            debug('errors detected, rejecting: ', submit)
             return reject(submit)
           }
-          if (this.props.validate) {
-            this.debug('validating form: ', submit)
-            return this.props.validate(
-              submit.values, this.getContext()
+          if (propsRef.current.validate) {
+            debug('validating form: ', submit)
+            return propsRef.current.validate(
+              submit.values, getContext()
             )
               .then( values => resolve({ ...submit, values }) )
               .catch( failed => reject(failed) )
@@ -326,49 +269,49 @@ export class FormObject extends BaseContext<
       )
   }
 
-  unvalidate() {
-    Object.values(this.fields).map(
+  const unvalidate = () => {
+    Object.values(fieldsRef.current).map(
       field => field.unvalidate()
     )
-    this.setUnvalidatedState()
+    setUnvalidatedState()
   }
 
-  handleSubmit(submit: FormSubmitData) {
-    this.debug('Form is valid, handling submission:', submit)
-    const onSubmit = this.props.onSubmit
+  const handleSubmit = (submit: FormSubmitData) => {
+    debug('Form is valid, handling submission:', submit)
+    const onSubmit = propsRef.current.onSubmit
     if (noValue(onSubmit)) {
       window.alert(
         "You haven't defined an onSubmit handler: " + JSON.stringify(submit.values)
       )
       return
     }
-    this.setSubmittingState(
+    setSubmittingState(
       { },
       async () => {
-        this.debug('calling onSubmit handler: ', submit)
+        debug('calling onSubmit handler: ', submit)
         try {
           const response = await onSubmit(
             submit.values,
-            this.getContext()
+            getContext()
           )
-          this.debug('onSubmit response:', response)
-          this.setSubmittedState()
+          debug('onSubmit response:', response)
+          setSubmittedState()
           if (response?.ok || response?.status === 200) {
-            this.debug(`Success response ok:${response?.ok} status:${response?.status}`)
-            this.handleSuccess(response)
+            debug(`Success response ok:${response?.ok} status:${response?.status}`)
+            handleSuccess(response)
           }
           else if (response?.status && response.status >= 400 && response.status <= 500) {
-            this.debug(`Error response status:${response?.status}`)
-            this.handleError(response.data)
+            debug(`Error response status:${response?.status}`)
+            handleError(response.data)
           }
           else {
             throw new Error(`Unknown response: ${response?.status}`)
           }
         }
         catch (error) {
-          this.debug('onSubmit error:', error)
-          this.setSubmittedState()
-          this.handleError(
+          debug('onSubmit error:', error)
+          setSubmittedState()
+          handleError(
             error instanceof Error
               ? { error: error.message }
               : isString(error)
@@ -379,34 +322,34 @@ export class FormObject extends BaseContext<
       }
     )
   }
-  handleSuccess(response: FormSubmitResponse) {
-    this.debug('handleSuccess()', response)
-    const onSuccess = this.props.onSuccess || doNothing
-    this.setValidState(
+  const handleSuccess = (response: FormSubmitResponse) => {
+    debug('handleSuccess()', response)
+    const onSuccess = propsRef.current.onSuccess || doNothing
+    setValidState(
       { },
       callFunctions(
-        () => onSuccess(response, this),
-        this.props.resetOnSuccess ? () => this.reset() : undefined,
-        this.props.unvalidateOnSuccess ? () => this.unvalidate() : undefined
+        () => onSuccess(response, handle),
+        propsRef.current.resetOnSuccess ? () => reset() : undefined,
+        propsRef.current.unvalidateOnSuccess ? () => unvalidate() : undefined
       )
     )
   }
-  handleError(params: FormSubmitError = { }) {
+  const handleError = (params: FormSubmitError = { }) => {
     // TODO: reset transient fields, reset form, etc
     // extract error/errors into state
-    this.debug('handleError()', params)
+    debug('handleError()', params)
     if (params.errors) {
-      params.errors = this.sanitiseErrors(params.errors)
+      params.errors = sanitiseErrors(params.errors)
     }
 
     const firstField = isArray(params?.errors)
-      ? this.fieldErrors(params.errors)
+      ? fieldErrors(params.errors)
       : null
 
     // onFailure is provided as an alias for onError for backwards compatibility
-    const onError = this.props.onError || this.props.onFailure || doNothing
+    const onError = propsRef.current.onError || propsRef.current.onFailure || doNothing
 
-    this.setInvalidState(
+    setInvalidState(
       params,
       callFunctions(
         () => onError(params),
@@ -416,30 +359,30 @@ export class FormObject extends BaseContext<
       )
     )
   }
-  fieldErrors(errors: FormErrorObjectItem[]) {
-    this.debug(`fieldErrors: `, errors)
+  const fieldErrors = (errors: FormErrorObjectItem[]) => {
+    debug(`fieldErrors: `, errors)
     const fields = errors.reduce(
-      (fields: FieldContext[], error) => {
+      (fields: FieldHandle[], error) => {
         const name = error.name ?? error.param ?? error.field
         const { message } = error
-        const field = name ? this.fields[name] : null
+        const field = name ? fieldsRef.current[name] : null
         if (field) {
-          error.label ||= field.props.label
-          field.setInvalidState({ message })
+          error.label ||= field.getLabel()
+          field.setInvalid(message)
           fields.push(field)
         }
         return fields
       },
-      [ ] as FieldContext[]
+      [ ] as FieldHandle[]
     )
     const {
       focusInvalidField=formModelDefaults.focusInvalidField
-    } = this.props
+    } = propsRef.current
     return focusInvalidField && fields.length
       ? fields[0]
       : null
   }
-  sanitiseErrors(errors: FormErrorObjectItem[]): FormErrorObjectItem[] {
+  const sanitiseErrors = (errors: FormErrorObjectItem[]): FormErrorObjectItem[] => {
     // convert an object of errors, e.g. { username: 'Already taken' }
     // into an array: [ { name: 'username', message: 'Already taken' }]
     if (isObject(errors)) {
@@ -459,33 +402,51 @@ export class FormObject extends BaseContext<
     return errors
   }
 
+  const actions = useStableFunctions({
+    fieldSpec, attachField, detachField,
+    setFocus,
+    reset,
+    validate, unvalidate,
+    submit,
+    setValue, setValues, setHidden,
+    // should this be kept internal?
+    setStatus,
+    setResetState,
+    setChangedState,
+    setValidatingState,
+    setValidState,
+    setInvalidState,
+    setUnvalidatedState,
+    setSubmittingState,
+    setSubmittedState,
+    handleError
+  })
 
-  //--------------------------------------------------------------------------
-  // render
-  //--------------------------------------------------------------------------
-  getContext() {
-    // console.log('getContext form props: ', this.props)
-    const context = {
-      // ...formDefaultProperties,
-      ...this.props,    // properties passed to the context
-      ...this.state,    // internal state
-      ...this.actions,  // callable action functions mapped to methods
-    }
-    return context
-  }
+  const context = getContext()
+  Object.assign(handle, context)
+
+  // This runs after the fields have been attached
+  useLayoutEffect(
+    () => propsRef.current.onLoad?.(handle),
+    // only call this when the form is mounted
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  )
+
+  return context
 }
 
-const generated = Generator(FormObject)
+const generated = Model<FormProps, FormRenderProps>(useFormModel, { name: 'Form' })
 
 export const {
-  Context, //: FormReactContext,
-  Provider, //: FormProvider,
-  Consumer, //: FormConsumer,
-  Children, //: FormChildren,
+  Context,
+  Provider,
+  Consumer,
+  Children,
   Use
 } = generated
 
 export const useForm = <Values extends object = FieldValues>(): UseFormWith<Values> =>
-  Use() as UseFormWith<Values>
+  Use() as unknown as UseFormWith<Values>
 
 export default generated

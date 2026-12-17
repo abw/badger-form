@@ -1,4 +1,3 @@
-import { PropsWithRender } from '@abw/react-context'
 import { ChangeEvent, ReactNode } from 'react'
 import { FormErrorItem, FormRenderProps } from '../Form/types.js'
 import { fieldModelDefaults, fieldRenderDefaults } from './defaults.js'
@@ -105,7 +104,7 @@ export type FieldStateSetter = (state?: AddFieldState, callback?: StateCallback)
 
 
 export type FieldActions = {
-  validate: () => void,
+  validate: (callback?: StateCallback) => Promise<FieldValidateResultObject>,
   unvalidate: () => void
   reset: (e?: EventWithPreventDefault) => void
   onChange: (value: FieldValue) => void
@@ -146,10 +145,17 @@ export type FieldContextItems =
   FieldState &
   FieldActions
 
-export type FieldConstructorProps = PropsWithRender<
-  FieldProps,
-  FieldContextItems
->
+// The interface that a field presents to the form that it's attached to
+export type FieldHandle = {
+  getValue: () => FieldValue
+  getLabel: () => string | undefined
+  validate: () => Promise<FieldValidateResultObject>
+  reset: () => void
+  unvalidate: () => void
+  setFocus: () => void
+  setValue: (value: FieldValue) => void
+  setInvalid: (message?: string) => void
+}
 
 export type FieldContextFunction = (field: FieldContextItems) => void
 export type FieldChangeHandler<Input=InputType> = (field: FieldContextItems) =>

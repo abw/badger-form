@@ -15,10 +15,10 @@ import Select   from './Select.js'
 import Static   from './Static.js'
 import Text     from './Text.js'
 import TextArea from './Textarea.js'
+import { FieldPartComponent } from '../Field/types.js'
 
-type InputTypesTable = Record<string, React.FC>
+type InputTypesTable = Record<string, FieldPartComponent>
 
-// FIXME: React.FC should have typed props
 export const InputTypes: InputTypesTable  = {
   default:  Text,
   checkbox: Checkbox,
@@ -32,7 +32,7 @@ export const InputTypes: InputTypesTable  = {
 
 export const addInputType = (
   name: string,
-  Input: React.FC
+  Input: FieldPartComponent
 ) =>
   InputTypes[canonicalInputTypeName(name)] = Input
 

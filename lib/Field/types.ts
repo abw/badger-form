@@ -77,11 +77,11 @@ export type FieldProps = {
   onUnvalidate?: FieldContextFunction
   onReset?: FieldContextFunction
   Layout?: React.FC
-  Label?: React.FC
-  Message?: React.FC
-  Prefix?: React.FC
-  Suffix?: React.FC
-  Input?: React.FC
+  Label?: FieldPartComponent
+  Message?: FieldPartComponent
+  Prefix?: FieldPartComponent
+  Suffix?: FieldPartComponent
+  Input?: FieldPartComponent
 } & Partial<FieldModelDefaults>
   & Partial<FieldRenderDefaults>
 
@@ -208,7 +208,18 @@ export type UseFieldProps = {
   children?: FieldChildren
 }
 
-export type FieldLayoutProps = {
+// The field is passed to the Label, Input, Message, Prefix and Suffix
+// components, and to input types.  The default components will use the field
+// from the context if they're not given one.
+export type FieldPartProps = {
+  field?: FieldContextItems
+}
+
+// A custom component can use the field, or declare its own optional props.
+// Components that use the field should annotate their props as FieldPartProps.
+export type FieldPartComponent = React.FC<FieldPartProps> | React.FC
+
+export type FieldLayoutProps = FieldPartProps & {
   children?: ReactNode
 }
 

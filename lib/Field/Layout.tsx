@@ -2,14 +2,15 @@ import DefaultLabel from './Label.js'
 import DefaultInput from './Input.js'
 import DefaultMessage from './Message.js'
 import Hidden from '../Input/Hidden.js'
-import { useField } from './Context.js'
+import { useFieldOr } from './Context.js'
 import { fieldClass } from '../Utils.js'
 import { FieldLayoutProps } from './types.js'
 
 export const Layout = ({
-  children
+  children,
+  field: given
 }: FieldLayoutProps) => {
-  const field = useField()
+  const field = useFieldOr(given)
   const {
     type,
     Label=DefaultLabel,
@@ -20,16 +21,16 @@ export const Layout = ({
 
   // special case for hidden fields which don't need any wrappers
   if (type === 'hidden') {
-    return <Hidden/>
+    return <Hidden field={field}/>
   }
 
   return (
     <div className={classes}>
       { children ||
         <>
-          <Label/>
-          <Input/>
-          <Message/>
+          <Label field={field}/>
+          <Input field={field}/>
+          <Message field={field}/>
         </>
       }
     </div>

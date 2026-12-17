@@ -1,8 +1,9 @@
-import { useField } from '../Field/Context.js'
+import { useFieldOr } from '../Field/Context.js'
 import { inputClasses } from '../Utils.js'
+import { FieldPartProps } from '../Field/types.js'
 
-export const TextArea = () => {
-  const field = useField()
+export const TextArea = ({ field: given }: FieldPartProps) => {
+  const field = useFieldOr(given)
   const {
     id,
     name,

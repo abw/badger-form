@@ -1,8 +1,9 @@
-import { useField } from '../Field/Context.js'
+import { useFieldOr } from '../Field/Context.js'
 import { inputAttrs, classes, valueOption } from '../Utils.js'
+import { FieldPartProps } from '../Field/types.js'
 
-export const Radio = () => {
-  const field = useField()
+export const Radio = ({ field: given }: FieldPartProps) => {
+  const field = useFieldOr(given)
   const {
     inline,
     border,

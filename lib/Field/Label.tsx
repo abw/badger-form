@@ -1,13 +1,13 @@
-import { useField } from './Context.js'
+import { useFieldOr } from './Context.js'
 import { REQUIRED, OPTIONAL } from '../Constants.js'
-import { LabelCSSProperties } from './types.js'
+import { FieldPartProps, LabelCSSProperties } from './types.js'
 
-export const Label = () => {
+export const Label = ({ field: given }: FieldPartProps) => {
   const {
     label, labelClass, id,
     required, showRequired, requiredLabel,
     optional, showOptional, optionalLabel
-  } = useField()
+  } = useFieldOr(given)
   const showingRequired = showRequired && required
   const showingOptional = showOptional  && (optional || ! required)
   const hasLabel        = label || showRequired || showOptional

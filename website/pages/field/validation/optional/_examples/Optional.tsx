@@ -10,7 +10,7 @@ import * as yup  from 'yup'
 const validate = (value: FieldValue) => yup
   .string()
   .trim()
-  .min(3, 'The value it must be 3 characters or more')
+  .min(3, 'If you enter a value it must be 3 characters or more')
   .validate(value)
 
 const Required = () =>

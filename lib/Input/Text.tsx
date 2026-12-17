@@ -1,9 +1,10 @@
 import { inputClasses, inputAttrs } from '../Utils.js'
-import { useField } from '../Field/Context.js'
+import { useFieldOr } from '../Field/Context.js'
 import { TEXT } from '../Constants.js'
+import { FieldPartProps } from '../Field/types.js'
 
-export const Text = () => {
-  const field = useField()
+export const Text = ({ field: given }: FieldPartProps) => {
+  const field = useFieldOr(given)
   const {
     type=TEXT,
     disabled,

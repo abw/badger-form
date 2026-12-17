@@ -3,7 +3,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import {
   Field, Fieldset, Form, addInputType, useField, useForm,
-  FormSubmitHandler, SelectOptionObject
+  FieldPartProps, FormSubmitHandler, SelectOptionObject
 } from '@/lib/index'
 
 export const formAttributes = (
@@ -77,6 +77,18 @@ export function Hooks() {
 }
 
 addInputType('mine', (props: { size?: number }) => props.size)
+addInputType('typed', ({ field }: FieldPartProps) => field?.name)
+
+export const customParts = (
+  <Field
+    name="a"
+    Label={({ field }: FieldPartProps) => field?.label}
+    Input={(props: { size?: number }) => props.size}
+  />
+)
+
+// @ts-expect-error: nothing would provide a required property
+addInputType('required', (props: { size: number }) => props.size)
 
 export const preparedValue = (
   <Field name="a" prepareValue={(value: string) => value.toUpperCase()}/>

@@ -1,13 +1,14 @@
 import DefaultPrefix from './Prefix.js'
 import DefaultSuffix from './Suffix.js'
 import { getInputType } from '../Input/index.js'
-import { useField } from './Context.js'
+import { useFieldOr } from './Context.js'
 import { hasValue } from '@abw/badger-utils'
 import { TEXT } from '../Constants.js'
 import { selectClass } from '../Utils.js'
+import { FieldPartProps } from './types.js'
 
-export const Inputs = () => {
-  const field = useField()
+export const Inputs = ({ field: given }: FieldPartProps) => {
+  const field = useFieldOr(given)
   const {
     classes,
     prefix,
@@ -38,9 +39,9 @@ export const Inputs = () => {
 
   return (
     <div className={className}>
-      { hasValue(prefix) && <Prefix/> }
-      <Type/>
-      { hasValue(suffix) && <Suffix/> }
+      { hasValue(prefix) && <Prefix field={field}/> }
+      <Type field={field}/>
+      { hasValue(suffix) && <Suffix field={field}/> }
     </div>
   )
 }

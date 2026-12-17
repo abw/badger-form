@@ -1,11 +1,12 @@
 import Inputs from './Inputs.js'
 import { getInputType } from '../Input/index.js'
-import { useField } from './Context.js'
+import { useFieldOr } from './Context.js'
 import { hasValue } from '@abw/badger-utils'
 import { RADIO, TEXT } from '../Constants.js'
+import { FieldPartProps } from './types.js'
 
-export const Input = () => {
-  const field = useField()
+export const Input = ({ field: given }: FieldPartProps) => {
+  const field = useFieldOr(given)
   const {
     prefix,
     suffix,
@@ -14,13 +15,13 @@ export const Input = () => {
   const Type = getInputType(type)
 
   if (type == RADIO) {
-    return <Type/>
+    return <Type field={field}/>
   }
   if (hasValue(prefix) || hasValue(suffix)) {
-    return <Inputs/>
+    return <Inputs field={field}/>
   }
   return (
-    <Type/>
+    <Type field={field}/>
   )
 }
 

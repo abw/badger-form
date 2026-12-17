@@ -384,4 +384,10 @@ export const {
 export const useField = <MoreItems=object>(): UseFieldWith<MoreItems> =>
   Use() as unknown as UseFieldWith<MoreItems>
 
+// Used by components which can be passed the field as a property
+export const useFieldOr = (field?: FieldContextItems) => {
+  const context = useField()
+  return field ?? context
+}
+
 export default generated

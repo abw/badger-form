@@ -1,13 +1,14 @@
 import { isBoolean, isNumber } from '@abw/badger-utils'
-import { useField } from '../Field/Context.js'
+import { useFieldOr } from '../Field/Context.js'
+import { FieldPartProps } from '../Field/types.js'
 
-export type HiddenProps = {
+export type HiddenProps = FieldPartProps & {
   name?: string
   value?: boolean | number | string
 }
 
 export const Hidden = (props: HiddenProps) => {
-  const { name = props.name, value = props.value } = useField()
+  const { name = props.name, value = props.value } = useFieldOr(props.field)
   return (
     <input
       type="hidden"

@@ -1,8 +1,9 @@
 import { classes, inputAttrs, inputClasses } from '../Utils.js'
-import { useField } from '../Field/Context.js'
+import { useFieldOr } from '../Field/Context.js'
+import { FieldPartProps } from '../Field/types.js'
 
-export const Checkbox = () => {
-  const field=useField()
+export const Checkbox = ({ field: given }: FieldPartProps) => {
+  const field=useFieldOr(given)
   const {
     id,
     text,

@@ -1,9 +1,10 @@
 import { inputAttrs, inputClasses, selectValue, valueOption } from '../Utils.js'
-import { useField } from '../Field/Context.js'
+import { useFieldOr } from '../Field/Context.js'
 import { isBoolean } from '@abw/badger-utils'
+import { FieldPartProps } from '../Field/types.js'
 
-export const Select = () => {
-  const field = useField()
+export const Select = ({ field: given }: FieldPartProps) => {
+  const field = useFieldOr(given)
   const {
     value,
     placeholder,

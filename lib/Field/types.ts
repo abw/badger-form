@@ -88,13 +88,18 @@ export type FieldProps = {
 export type FieldSpec = Partial<Omit<FieldProps, 'form'>>
 
 // The specification for a field whose value has a known type.  The value,
-// default and the validate and prepareValue functions use that type.
+// default and the validate and prepareValue functions use that type.  The
+// input types are extensible (e.g. a search input has an `onSearch` function
+// and a select has `options`), and the props of a custom input aren't known
+// here, so any other property is allowed, as `unknown`.  The properties that
+// are listed in FieldProps are still checked.
 export type TypedFieldSpec<Value> =
   Omit<FieldSpec, 'value' | 'default' | 'validate' | 'prepareValue'> & {
     value?: Value
     default?: Value
     validate?: FieldValidateFunction<Value>
     prepareValue?: FieldPrepareFunction<Value>
+    [inputProp: string]: unknown
   }
 
 // A set of field specifications for a form with values of type Values.  The

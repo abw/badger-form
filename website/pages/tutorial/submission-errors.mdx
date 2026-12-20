@@ -118,9 +118,47 @@ As well as calling the `throw()` function with a string, you can `throw` an
   expand
 />
 
+## Error Formats
+
+The errors can be in any of these formats.  You don't need to configure
+anything.
+
+* **Native**: `{ error: 'Message' }`, `{ errors: [ { name, message } ] }`
+  or `{ errors: { fieldName: 'Message' } }`.  The field can be `name`, `field`
+  or `param`, and the message `message` or `error`.
+* **Zod**: the `issues` from a `ZodError`.  The `path` for each issue is
+  joined with dots, e.g. `address.line1`.
+* **Problem Details**: an [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457)
+  `application/problem+json` response.  The `detail` or `title` is the error
+  for the form, and the `errors` extension is read for field errors.
+* **Field Map**: `{ errors: { fieldName: [ 'Message', ... ] } }` as used by
+  Laravel, Rails and Django REST framework.
+
+If your back end uses another format then you can provide an `errorAdapter`
+function.  It's passed the error and should return an object with an `error`
+and/or an array of `errors`, or `undefined` if it doesn't recognise it.  It's
+tried before the others.
+
+```js
+const errorAdapter = payload =>
+  payload.problems
+    ? {
+        errors: Object.entries(payload.problems).map(
+          ([name, message]) => ({ name, message })
+        )
+      }
+    : undefined
+
+<Form errorAdapter={errorAdapter} ... />
+```
+
+The errors you pass in are never modified.
+
 <TSNotes>
 If you're using Typescript then you can import the `FormSubmitError` type
-for the data passed to the `onError` handler.
+for the data passed to the `onError` handler, and `FormErrorAdapter` for an
+`errorAdapter`.  The `FormErrorResponse` type, from `@abw/badger-form/zod`,
+describes the response that a back end can send.
 </TSNotes>
 
 ## Where Next?

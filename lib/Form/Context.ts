@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Model, debugFunction } from '@abw/react-model'
 import {
-  doNothing, extract, isArray, isFunction, isObject, isString,
+  doNothing, extract, isFunction, isString,
   noValue
 } from '@abw/badger-utils'
 import { useModelState, useStableFunctions } from '../Model.js'
@@ -9,7 +9,9 @@ import { formStatusSets } from '../Status.js'
 import { formDefaults, formModelDefaults } from './defaults.js'
 import { formFieldProperties } from '../Config.js'
 import { FieldHandle, FieldValidateResultObject, FieldValue, FieldValues } from '../Field/types.js'
-import { callFunctions, stringToObject } from '../Utils.js'
+import { callFunctions } from '../Utils.js'
+import { adaptErrors } from '../Errors/index.js'
+import { classifyResponse } from '../Submit/Response.js'
 import { EventWithPreventDefault, FormStatusChange, StateCallback } from '../types.js'
 import {
   CHANGED, FULFILLED, INVALID, RESET, SUBMITTED, SUBMITTING,
@@ -211,9 +213,7 @@ const useFormModel = (props: FormProps): FormRenderProps => {
       .catch(
         submit => {
           debug('validate failed: ', submit)
-          handleError({
-            error: submit.error, errors: submit.errors
-          })
+          handleError(submit)
           throw submit
         }
       )
@@ -258,9 +258,12 @@ const useFormModel = (props: FormProps): FormRenderProps => {
           }
           if (propsRef.current.validate) {
             debug('validating form: ', submit)
-            return propsRef.current.validate(
-              submit.values, getContext()
-            )
+            // wrap the call so that a function that isn't async, and one
+            // that throws, are handled in the same way as one that is
+            return Promise.resolve()
+              .then( () => propsRef.current.validate?.(
+                submit.values as FieldValues, getContext()
+              ) as Promise<FieldValues> )
               .then( values => resolve({ ...submit, values }) )
               .catch( failed => reject(failed) )
           }
@@ -296,28 +299,27 @@ const useFormModel = (props: FormProps): FormRenderProps => {
           )
           debug('onSubmit response:', response)
           setSubmittedState()
-          if (response?.ok || response?.status === 200) {
-            debug(`Success response ok:${response?.ok} status:${response?.status}`)
-            handleSuccess(response)
+          const result = await classifyResponse(response)
+          debug('classified response:', result)
+          if (result.kind === 'success') {
+            handleSuccess(result.response as FormSubmitResponse)
           }
-          else if (response?.status && response.status >= 400 && response.status <= 500) {
-            debug(`Error response status:${response?.status}`)
-            handleError(response.data)
+          else if (result.kind === 'invalid') {
+            handleError(result.data, result.status)
           }
           else {
-            throw new Error(`Unknown response: ${response?.status}`)
+            throw new Error(
+              isString(result.data)
+                ? result.data
+                : adaptErrors(result.data, propsRef.current.errorAdapter)?.error
+                  ?? `Unexpected response: ${result.status}`
+            )
           }
         }
         catch (error) {
           debug('onSubmit error:', error)
           setSubmittedState()
-          handleError(
-            error instanceof Error
-              ? { error: error.message }
-              : isString(error)
-                ? { error }
-                : error as FormSubmitError
-          )
+          handleError(error)
         }
       }
     )
@@ -325,34 +327,41 @@ const useFormModel = (props: FormProps): FormRenderProps => {
   const handleSuccess = (response: FormSubmitResponse) => {
     debug('handleSuccess()', response)
     const onSuccess = propsRef.current.onSuccess || doNothing
+    const {
+      resetOnSuccess=formDefaults.resetOnSuccess,
+      unvalidateOnSuccess
+    } = propsRef.current
     setValidState(
       { },
       callFunctions(
         () => onSuccess(response, handle),
-        propsRef.current.resetOnSuccess ? () => reset() : undefined,
-        propsRef.current.unvalidateOnSuccess ? () => unvalidate() : undefined
+        resetOnSuccess ? () => reset() : undefined,
+        unvalidateOnSuccess ? () => unvalidate() : undefined
       )
     )
   }
-  const handleError = (params: FormSubmitError = { }) => {
-    // TODO: reset transient fields, reset form, etc
-    // extract error/errors into state
-    debug('handleError()', params)
-    if (params.errors) {
-      params.errors = sanitiseErrors(params.errors)
+  const handleError = (payload?: unknown, status?: number) => {
+    // Convert whatever we've been given (something thrown, the data in an
+    // error response, or the results of validation) into the native format
+    debug('handleError()', payload)
+    const adapted = adaptErrors(payload, propsRef.current.errorAdapter)
+    const params: FormSubmitError = adapted ?? {
+      error: status
+        ? `The data submitted was not valid (${status})`
+        : `Unknown error`
     }
-
-    const firstField = isArray(params?.errors)
-      ? fieldErrors(params.errors)
-      : null
+    const { errors, firstField } = fieldErrors(params.errors ?? [ ])
 
     // onFailure is provided as an alias for onError for backwards compatibility
     const onError = propsRef.current.onError || propsRef.current.onFailure || doNothing
+    // the state always has errors so that old ones are cleared, but the
+    // handler only gets them if there were some
+    const reported = params.errors ? { ...params, errors } : params
 
     setInvalidState(
-      params,
+      { ...params, errors },
       callFunctions(
-        () => onError(params),
+        () => onError(reported),
         firstField
           ? () => firstField.setFocus()
           : undefined
@@ -361,45 +370,27 @@ const useFormModel = (props: FormProps): FormRenderProps => {
   }
   const fieldErrors = (errors: FormErrorObjectItem[]) => {
     debug(`fieldErrors: `, errors)
-    const fields = errors.reduce(
-      (fields: FieldHandle[], error) => {
+    const fields: FieldHandle[] = [ ]
+    // return a new list so that we don't change the errors we were given
+    const labelled = errors.map(
+      error => {
         const name = error.name ?? error.param ?? error.field
-        const { message } = error
-        const field = name ? fieldsRef.current[name] : null
-        if (field) {
-          error.label ||= field.getLabel()
-          field.setInvalid(message)
-          fields.push(field)
+        const field = name ? fieldsRef.current[name] : undefined
+        if (! field) {
+          return error
         }
-        return fields
-      },
-      [ ] as FieldHandle[]
+        field.setInvalid(error.message)
+        fields.push(field)
+        return { ...error, label: error.label || field.getLabel() }
+      }
     )
     const {
       focusInvalidField=formModelDefaults.focusInvalidField
     } = propsRef.current
-    return focusInvalidField && fields.length
-      ? fields[0]
-      : null
-  }
-  const sanitiseErrors = (errors: FormErrorObjectItem[]): FormErrorObjectItem[] => {
-    // convert an object of errors, e.g. { username: 'Already taken' }
-    // into an array: [ { name: 'username', message: 'Already taken' }]
-    if (isObject(errors)) {
-      errors = Object.entries(errors).map(
-        ([name, error]) => ({
-          name,
-          ...stringToObject(error as string, 'message') as FormErrorObjectItem
-        })
-      )
+    return {
+      errors: labelled,
+      firstField: focusInvalidField ? fields[0] : undefined
     }
-    if (! isArray(errors)) {
-      throw new Error(`Invalid errors type (not an array or object)`)
-    }
-    errors.forEach(
-      error => error.message ??= error.error
-    )
-    return errors
   }
 
   const actions = useStableFunctions({

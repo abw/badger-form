@@ -86,6 +86,24 @@ export type FieldProps = {
   & Partial<FieldRenderDefaults>
 
 export type FieldSpec = Partial<Omit<FieldProps, 'form'>>
+
+// The specification for a field whose value has a known type.  The value,
+// default and the validate and prepareValue functions use that type.
+export type TypedFieldSpec<Value> =
+  Omit<FieldSpec, 'value' | 'default' | 'validate' | 'prepareValue'> & {
+    value?: Value
+    default?: Value
+    validate?: FieldValidateFunction<Value>
+    prepareValue?: FieldPrepareFunction<Value>
+  }
+
+// A set of field specifications for a form with values of type Values.  The
+// keys that are values of the form are checked against their types.  Other
+// keys are allowed so that one set of fields defined for an entity can be
+// shared by several forms which each use a subset of them.
+export type TypedFieldSpecs<Values extends object> =
+  { [K in keyof Values & string]?: TypedFieldSpec<Values[K]> } &
+  Record<string, FieldSpec>
 export type InputType = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
 
 export type FieldState = {
@@ -139,7 +157,6 @@ export type FieldOnName =
 export type FieldOnHandler = () => void
 export type FieldOnHandlers = Record<FieldOnName, FieldOnHandler>
 
-export type FieldAllProps = FieldProps & FieldState & FieldActions
 export type FieldContextItems =
   Omit<FieldProps, 'validate' | 'message' | 'onChange' | 'onFocus' | 'onBlur'> &
   FieldState &

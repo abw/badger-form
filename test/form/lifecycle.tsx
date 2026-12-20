@@ -43,7 +43,7 @@ test('should submit the current values and pass the form to the handlers', async
   const onSubmit = vi.fn(onSubmitOk)
   const onSuccess = vi.fn()
   render(
-    <Form onSubmit={onSubmit} onSuccess={onSuccess} hidden={{ id: 7 }}>
+    <Form onSubmit={onSubmit} onSuccess={onSuccess} hidden={{ id: 7 }} resetOnSuccess={false}>
       <Field name="a" label="A"/>
       <Submit/>
     </Form>

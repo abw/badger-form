@@ -17,6 +17,11 @@
         "default": "./dist/badger-form.js"
       }
     },
+    "./zod": {
+      "types": "./dist/Zod.d.ts",
+      "import": "./dist/zod.js",
+      "require": "./dist/zod.cjs"
+    },
     "./styles/*": "./dist/styles/*"
   },
   "author": "Andy Wardley",
@@ -29,7 +34,7 @@
     "test": "vitest --ui --coverage",
     "build:css": "bin/build-css.sh",
     "build:docs": "vite build --config vite.docs.js",
-    "build:lib": "tsc && vite build",
+    "build:lib": "tsc && vite build && vite build --config vite.zod.js",
     "build": "$npm_execpath build:css && $npm_execpath build:lib && $npm_execpath build:docs",
     "preview": "vite preview --config vite.docs.js",
     "lint": "eslint",
@@ -86,6 +91,7 @@
     "vite-plugin-dts": "^4.5.0",
     "vite-plugin-svgr": "^4.3.0",
     "vitest": "^1.6.1",
-    "yup": "^1.6.1"
+    "yup": "^1.6.1",
+    "zod": "^4.6.7"
   }
 }

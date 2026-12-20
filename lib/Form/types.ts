@@ -1,21 +1,24 @@
 import { EventWithPreventDefault, FormChildren, FormStatusFlags, StateCallback } from '../types.js'
-import { FieldHandle, FieldProps, FieldValue, FieldValues } from '../Field/types.js'
+import { FieldHandle, FieldProps, FieldSpec, FieldValue, FieldValues, TypedFieldSpecs } from '../Field/types.js'
 import { formModelDefaults, formRenderDefaults } from './defaults.js'
 import { ReactNode } from 'react'
 
 export type FormModelDefaults = typeof formModelDefaults
 export type FormRenderDefaults = typeof formRenderDefaults
 
-export type FormProps<Values extends object = FieldValues> = {
+export type FormProps<
+  Values extends object = FieldValues,
+  Response extends FormSubmitResponse = FormSubmitResponse
+> = {
   id?: string
   name?: string
   action?: string
   encType?: string
   // TODO
   // children
-  fields?: FieldsSchemas
-  values?: FieldValues
-  hidden?: FieldValues
+  fields?: TypedFieldSpecs<NoInfer<Values>>
+  values?: Partial<NoInfer<Values>>
+  hidden?: Partial<NoInfer<Values>> & FieldValues
   className?: string
   debug?: boolean
   resetOnSuccess?: boolean
@@ -33,20 +36,21 @@ export type FormProps<Values extends object = FieldValues> = {
   errorsPrompt?: ErrorsPrompt,
   // validate?: (values: FieldValues, form: FormRenderProps) => Promise<FieldValues>
   validate?: FormValidateFunction<Values>
-  onLoad?: (form: FormObject) => void
+  onLoad?: (form: FormObject<Values>) => void
   onReset?: () => void
   onValid?: () => void
   // onSubmit?: (values: FieldValues, form: FormRenderProps) => FormSubmitResponse | Promise<FormSubmitResponse>
-  onSubmit?: FormSubmitHandler<Values>
-  onSuccess?: FormSuccessHandler
+  onSubmit?: FormSubmitHandler<Values, Response>
+  onSuccess?: FormSuccessHandler<Response, Values>
   onError?: FormErrorHandler
   onFailure?: FormErrorHandler
+  errorAdapter?: FormErrorAdapter | FormErrorAdapter[]
   Error?: FormErrorComponent
   Layout?: FormLayoutComponent
 } & Partial<FormModelDefaults>
   & Partial<FormRenderDefaults>
 
-export type FieldSchema = Partial<Omit<FieldProps, 'form'>>
+export type FieldSchema = FieldSpec
 export type FieldsSchemas = Record<string, FieldSchema>
 export type FieldSpecProps = Omit<
   FieldProps, 'form' | 'id'
@@ -96,7 +100,6 @@ export type FormActions = {
     'handleError'
     */
 }
-export type FormAllProps = FormProps & FormState & FormActions
 export type FormRenderProps =
   Omit<FormProps, 'validate'> &
   Omit<FormState, 'submit'> &
@@ -118,6 +121,11 @@ export type FormSubmitError = {
   errors?: FormErrorObjectItem[]
 }
 
+// Converts the payload for an error (something thrown or the data in an error
+// response) to the native format.  It returns undefined if it doesn't
+// recognise the payload, in which case the next adapter is tried.
+export type FormErrorAdapter = (payload: unknown) => FormSubmitError | undefined
+
 export type FormSubmitHandler<
   Values extends object = FieldValues,
   Response extends FormSubmitResponse = FormSubmitResponse
@@ -125,21 +133,26 @@ export type FormSubmitHandler<
   => Response | Promise<Response>
 
 export type FormSuccessHandler<
-  Response extends FormSubmitResponse = FormSubmitResponse
-> = (response: Response, form: FormObject)
+  Response extends FormSubmitResponse = FormSubmitResponse,
+  Values extends object = FieldValues
+> = (response: Response, form: FormObject<Values>)
   => void
 
 export type FormErrorHandler<
-  Error extends FormSubmitError = FormSubmitError
-> = (error: Error)
+  Failure extends FormSubmitError = FormSubmitError
+> = (error: Failure)
   => void
 
+// Returns the values, which can be modified or converted (e.g. by a schema).
+// To report problems throw or reject with something that the error adapters
+// recognise, e.g. a ZodError or { errors: [ { name, message } ] }.
 export type FormValidateFunction<Values extends object = FieldValues> =
-  (values: Values, form: UseFormWith<Values>) => Promise<Values>
+  (values: Values, form: UseFormWith<Values>) => Values | Promise<Values>
 
 // The form passed to the onLoad() and onSuccess() handlers.  It always
 // reflects the current state of the form.
-export type FormObject = FormRenderProps
+export type FormObject<Values extends object = FieldValues> =
+  Omit<FormRenderProps, 'values'> & { values: Values }
 
 // The form context with a specific type for the form values
 export type UseFormWith<Values extends object = FieldValues> =

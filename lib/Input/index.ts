@@ -42,6 +42,6 @@ export const addInputTypes = (types: InputTypesTable) =>
   )
 
 export const getInputType = (name='text') =>
-  InputTypes[canonicalInputTypeName(name)] || InputTypes.default
+  InputTypes[canonicalInputTypeName(name)] ?? Text
 
 export default InputTypes

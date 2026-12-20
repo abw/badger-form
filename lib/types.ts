@@ -4,7 +4,7 @@ import {
   SUBMITTED, SUBMITTING, UNVALIDATED, VALID, VALIDATING
 } from './Constants.js'
 import { FieldProps, FieldContextItems, FieldValues } from './Field/types.js'
-import { FieldSchema, FormProps, FormRenderProps } from './Form/types.js'
+import { FieldSchema, FormProps, FormRenderProps, FormSubmitResponse } from './Form/types.js'
 import { RenderChild } from '@abw/react-model'
 
 /**
@@ -142,17 +142,6 @@ export type EventWithPreventDefault = {
   preventDefault: () => void
 }
 
-/*
-export type NewStatus<
-  Status,
-  Flags
-> = (
-  status: Status,
-  oldStatus?: Flags
-) => Flags
-*/
-// export type NewFormStatus = NewStatus<FormStatusChanges, FormStatusFlags>
-
 export type HasStatusProps<Flags> = Flags & {
   status: Flags,
   not?: boolean,
@@ -179,7 +168,10 @@ export type FormChildren = React.ReactNode |
   RenderChild<FormRenderProps> |
   Array< React.ReactNode | RenderChild<FormRenderProps> >
 
-export type FormComponentProps<Values extends object = FieldValues> = FormProps<Values> & {
+export type FormComponentProps<
+  Values extends object = FieldValues,
+  Response extends FormSubmitResponse = FormSubmitResponse
+> = FormProps<Values, Response> & {
   // Layout?: FormLayoutComponent,  // Now in context props
   // children?: ReactNode
   children?: FormChildren
@@ -213,8 +205,3 @@ export type FieldsetComponentProps = Omit<FieldsComponentProps, 'names'> & {
   // className?: string,
 }
 
-/*
-export type FormButtonComponent = React.FC<FormButtonProps>
-
-export type HTMLButtonAttrs = React.ComponentPropsWithoutRef<'button'>
-*/

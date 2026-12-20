@@ -13,7 +13,7 @@ import SeeAlso      from '@/site/SeeAlso.jsx'
 import TryItOut     from '@/website/site/TryItOut.jsx'
 import TSNotes      from '@/ui/TSNotes'
 import { Example, Split } from '@abw/badger-website'
-import { ErrorsFieldErrorsLink, ErrorsLink, FormOnErrorLink, FormOnSuccessLink } from '@/site/Links.jsx'
+import { ErrorsFieldErrorsLink, ErrorsLink, FormOnErrorLink, FormOnSuccessLink, TSCreateFormLink } from '@/site/Links.jsx'
 
 ## `onSubmit`
 
@@ -76,7 +76,8 @@ It should be an object containing an `error` property.
 ## Field Errors
 
 The `onSubmit` handler can return an `errors` object
-as a rejected Promise. This can be an object in which the keys correspond
+as a rejected Promise (or the response can have a `status` of 400, 409 or
+422 and the `errors` in its `data`). This can be an object in which the keys correspond
 to field names and the values are the error messages for the fields.
 
 The error messages will be set and displayed in the appropriate fields.
@@ -106,12 +107,14 @@ Each object should have a `name`, `field` or{' '}
 
 <TSNotes>
 The type of the form `onSubmit` handler is `FormSubmitHandler`.  It receives
-the field values (`FieldValues`) as the first argument and the form context
-object (`FormObject`) as the second.  It should return a `FormSubmitResponse`
+the field values (`FieldValues`, or your own type if you use
+<TSCreateFormLink/>) as the first argument and the
+form context object (`FormObject`) as the second.  It should return a `FormSubmitResponse`
 or a promise that returns a `FormSubmitResponse`.  The `FormSubmitResponse`
 is an object that should contain either a boolean `ok` flag or a numerical
 http `status`, where any value between 200 and 299 is considered a successful
-response.  It may also contain an object of additional `data`.  This is
+response.  A `status` of 400, 409 or 422 is a response with errors for the
+fields and any other status is an error for the form.  It may also contain an object of additional `data`.  This is
 compatible with the response returned by Axios or the native `fetch` function.
 </TSNotes>
 

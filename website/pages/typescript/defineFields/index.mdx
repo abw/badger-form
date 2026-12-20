@@ -1,0 +1,47 @@
+import SharedFields       from '@/pages/tutorial/_examples/SharedFields'
+import SharedFieldsSrc    from '@/pages/tutorial/_examples/SharedFields.tsx?raw'
+import { Example }        from '@abw/badger-website'
+import { TSCreateFormLink, FormFieldsLink } from '@/site/Links.jsx'
+
+## `defineFields()`
+
+The `defineFields()` function defines a set of field specifications for a
+type, and checks them against it.
+
+```ts
+type User = { name: string, email: string, age: number }
+
+const userFields = defineFields<User>({
+  name:  { label: 'Your Name', required: true },
+  email: { label: 'Email Address', validate: (value: string) => value.trim() },
+  age:   { label: 'Age', validate: (value: number) => value },
+})
+```
+
+It's an identity function.  It returns the fields that you give it, and
+exists only so that Typescript can check them.  A field that isn't a key of the
+type is allowed, and a field that is a key must have the right type for its
+`value`, `default`, `validate` and `prepareValue`.  In this example, giving
+`email` a `validate` function that expects a `number` is an error.
+
+## Sharing Fields
+
+A common pattern is to define all of the fields for an entity in one place, and
+then pass them to several forms which each use a different subset.  Each form
+has its own type, usually made with `Pick`, and a <TSCreateFormLink/>.  The
+fields are passed using the <FormFieldsLink/> property.
+
+The form only renders the fields that you ask for, so the others are ignored.
+The fields that a form does use are checked against the type of that form.
+
+<Example
+  Component={SharedFields}
+  code={SharedFieldsSrc}
+  caption="defineFields()"
+  expand
+/>
+
+## Type Parameters
+
+`defineFields<Entity>()` takes the type of the entity.  The type of the fields
+that it returns is `TypedFieldSpecs<Entity>`.

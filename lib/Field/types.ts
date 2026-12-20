@@ -108,7 +108,7 @@ export type TypedFieldSpec<Value> =
 // shared by several forms which each use a subset of them.
 export type TypedFieldSpecs<Values extends object> =
   { [K in keyof Values & string]?: TypedFieldSpec<Values[K]> } &
-  Record<string, FieldSpec>
+  Record<string, FieldSpec & { [inputProp: string]: unknown }>
 export type InputType = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
 
 export type FieldState = {

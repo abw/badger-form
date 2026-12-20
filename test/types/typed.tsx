@@ -29,10 +29,18 @@ export const badFields = defineFields<User>({
   email: { validate: (value: number) => value },
 })
 
+type Chosen = { chosen: { id: number } | null }
+
 // The props of a custom input type (e.g. a search input) are allowed, in a
 // specification and on a Field, but the known props are still checked
+export const chosenFields = defineFields<Chosen>({
+  chosen: { label: 'Chosen', type: 'search', onSearch: async (text: string) => [ text ] },
+})
+
 export const inputProps = defineFields<User>({
   name: { label: 'Name', type: 'search', onSearch: async (text: string) => [ text ] },
+  // and for a key that isn't a value of the form
+  extra: { label: 'Extra', type: 'search', onSearch: async (text: string) => [ text ] },
   // @ts-expect-error a known prop of the wrong type
   email: { label: 42 },
 })

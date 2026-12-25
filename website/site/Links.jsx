@@ -28,6 +28,16 @@ export const FormDebugLink              = ToCode('/form/properties/debug', 'debu
 export const FormResetOnSuccessLink     = ToCode('/form/properties/resetOnSuccess', 'resetOnSuccess')
 export const FormUnvalidateOnSuccessLink  = ToCode('/form/properties/unvalidateOnSuccess', 'unvalidateOnSuccess')
 
+// tutorial
+export const TutorialTypingLink         = ToText('/tutorial/typing-your-form', 'Typing Your Form')
+export const TutorialSubmissionErrorsLink = ToText('/tutorial/submission-errors', 'Submission Errors')
+
+// typescript
+export const TSCreateFormLink           = ToCode('/typescript/createForm', 'createForm()')
+export const TSDefineFieldsLink         = ToCode('/typescript/defineFields', 'defineFields()')
+export const TSZodValidateLink          = ToCode('/typescript/zodValidate', 'zodValidate()')
+export const TSFormatZodErrorLink       = ToCode('/typescript/formatZodError', 'formatZodError()')
+
 // form validation
 export const FormValidateLink           = ToCode('/form/validation/validate', 'validate')
 // form events

@@ -1,6 +1,10 @@
 import Badger from '@/svg/badger-form.svg?react'
+import TSNotes from '@/ui/TSNotes'
 import { Link, Hero, PeopleWhoShare } from '@abw/badger-website'
-import { BadgerCSSLink } from '@/site/Links.jsx'
+import {
+  BadgerCSSLink, TSCreateFormLink, TSDefineFieldsLink, TSZodValidateLink,
+  TSFormatZodErrorLink, TutorialTypingLink
+} from '@/site/Links.jsx'
 
 <Hero
   logo={<Badger className="badger-form"/>}
@@ -21,6 +25,21 @@ simplifies the process of creating and using forms.  You can override
 them with your own field input components, or manually implement the
 layout for individual fields any way you like.
 </div>
+
+<TSNotes title="Now With Added Typescript Goodness!">
+Version 2.0.0 is written in Typescript and ships with complete types.  It
+still works perfectly well in Javascript, so you can carry on exactly as
+you were.  If you do use Typescript then you can tell your form the type of
+the data that it edits and have it checked from end to end:
+field names, initial values, validation functions and submit handlers.
+Use <TSCreateFormLink/> to get a `Form` and `Field`
+for your type and <TSDefineFieldsLink/> to share a set
+of fields between several forms.  If you use [Zod](https://zod.dev) then
+<TSZodValidateLink/> will validate a form with your
+schema, and <TSFormatZodErrorLink/> can send the
+problems back from your API to be shown against the right fields.  See
+<TutorialTypingLink/> for a walk-through.
+</TSNotes>
 
 ## Read the Fine Documentation
 

@@ -1,11 +1,12 @@
 import React            from 'react'
-import Passwords        from './_examples/Passwords.jsx'
-import PasswordsSrc     from './_examples/Passwords.jsx?raw'
-import Advanced         from './_examples/Advanced.jsx'
-import AdvancedSrc      from './_examples/Advanced.jsx?raw'
+import Passwords        from './_examples/Passwords'
+import PasswordsSrc     from './_examples/Passwords.tsx?raw'
+import Advanced         from './_examples/Advanced'
+import AdvancedSrc      from './_examples/Advanced.tsx?raw'
 import TryItOut         from '@/site/TryItOut.jsx'
 import SeeAlso          from '@/site/SeeAlso.jsx'
-import { ErrorsLink, FormResetLink, FieldValidateLink } from '@/site/Links.jsx'
+import { TSNotes }      from '@/ui/TSNotes.jsx'
+import { ErrorsLink, FormResetLink, FieldValidateLink, TutorialTypingLink } from '@/site/Links.jsx'
 import { Example, Split } from '@abw/badger-website'
 
 ## `validate`
@@ -23,15 +24,15 @@ fail validation then the form validation is not run.
     The `validate` function is passed the form values as the
     first argument.
 
-    If the form validation fails then the function
-    should return a rejected promise.  The rejected value should be an
+    If the form validation fails then the function should throw an error or
+    return a rejected promise.  The rejected value should be an
     object containing either an `error` message, used to
     indicate a generic error and/or an array of `errors` to
     indicate errors in particular fields.
 
-    If the validation passes then
-    the function should return a resolved promise with the form values.
-    The form values can be modified or augmented by the function.
+    If the validation passes then the function should return the form
+    values, or a promise for them.  The values returned are the ones that
+    are submitted, so they can be modified or augmented by the function.
   </div>
   <div>
     You should include the <ErrorsLink/> component somewhere in your
@@ -51,6 +52,8 @@ fail validation then the form validation is not run.
   Component={Passwords}
   code={PasswordsSrc}
   caption="Form Validation"
+  highlightLines="6-26,29"
+  expand
 />
 
 ## More Advanced Example
@@ -76,7 +79,17 @@ fail validation then the form validation is not run.
   Component={Advanced}
   code={AdvancedSrc}
   caption="Form Validation"
+  highlightLines="6-22,25"
+  expand
 />
+
+<TSNotes>
+The type of the `validate` function is `FormValidateFunction`.  It's passed the
+values, with the type that you gave to `createForm()`, and returns the same
+type (or a promise for it).  If you use Zod then `zodValidate(schema)`, from
+`@abw/badger-form/zod`, creates the function for you.  See
+<TutorialTypingLink/>.
+</TSNotes>
 
 <SeeAlso
   links={[

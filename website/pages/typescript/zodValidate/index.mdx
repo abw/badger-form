@@ -1,0 +1,52 @@
+import ZodForm            from '@/pages/tutorial/_examples/ZodForm'
+import ZodFormSrc         from '@/pages/tutorial/_examples/ZodForm.tsx?raw'
+import { Example }        from '@abw/badger-website'
+import { FormValidateLink, TSFormatZodErrorLink, TSCreateFormLink } from '@/site/Links.jsx'
+
+## `zodValidate()`
+
+The `zodValidate()` function creates a <FormValidateLink/> function for a form
+from a [Zod](https://zod.dev) schema.
+
+```ts
+import { zodValidate } from '@abw/badger-form/zod'
+
+<Form validate={zodValidate(schema)} ... />
+```
+
+It's passed the schema and returns a function that parses the form values
+using `schema.parseAsync()`.
+
+* If the values are valid then the values that the schema returns are used.
+  That means that defaults, coercions and transformations in the schema are
+  applied to the values that are submitted.
+* If they aren't valid then Zod throws an error.  The form understands it, so
+  each issue is shown against the field with the same name as the `path`
+  of the issue.  A `path` such as `[ 'address', 'line1' ]` is the field
+  `address.line1`.  An issue with no path is shown as an error for the form.
+
+The form validation is run after all of the fields have been validated.
+
+## Using a Schema for the Type
+
+The type of the form values can be taken from the schema with `z.infer`, and
+passed to <TSCreateFormLink/>.  This means that the schema is the one
+definition of the shape and validation of the data.
+
+<Example
+  Component={ZodForm}
+  code={ZodFormSrc}
+  caption="zodValidate()"
+  expand
+/>
+
+## Notes
+
+The `zodValidate()` function doesn't import Zod.  It accepts anything that
+has a `parseAsync()` method, such as a Zod schema.  The values are
+typed using the output type of the schema.  If a schema converts a value to
+a different type, e.g. `z.coerce.number()` on a text field, then the field
+holds the input until it's validated.
+
+To validate the same data on the server, and send the problems back to the
+form, use <TSFormatZodErrorLink/>.

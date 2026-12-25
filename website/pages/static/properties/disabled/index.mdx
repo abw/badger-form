@@ -1,0 +1,20 @@
+import React       from 'react'
+import Disabled    from './_examples/Disabled'
+import DisabledSrc from './_examples/Disabled.tsx?raw'
+import { Example } from '@abw/badger-website'
+
+## `disabled`
+
+The default behaviour is for the static input to be displayed like a regular
+text field, but with no interactivity.  You can set the `disabled` property on
+the field to show it as greyed out to reinforce the fact that the user can't
+interact with it.
+
+<Example
+  Component={Disabled}
+  code={DisabledSrc}
+  caption="disabled"
+  undent={2}
+  expand
+  highlightLines="7,14"
+/>

@@ -1,0 +1,20 @@
+import { Form, Field, Status, ResetSubmit } from '@/lib/index'
+
+const InvalidExample = () =>
+  /* START */
+  <Form>
+    <Field
+      name="field1"
+      label="Field One"
+      required
+    />
+    <Status invalid>
+      <div className="warning alert">
+        The form is invalid!
+      </div>
+    </Status>
+    <ResetSubmit space/>
+  </Form>
+  /* END */
+
+export default InvalidExample

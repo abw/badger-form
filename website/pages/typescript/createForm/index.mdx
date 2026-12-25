@@ -1,0 +1,62 @@
+import TypedForm          from '@/pages/tutorial/_examples/TypedForm'
+import TypedFormSrc       from '@/pages/tutorial/_examples/TypedForm.tsx?raw'
+import { Example }        from '@abw/badger-website'
+import { TSDefineFieldsLink, FormOnSubmitLink, FormValidateLink } from '@/site/Links.jsx'
+
+## `createForm()`
+
+The `createForm()` function creates a `Form`, `Field`, `Fields` and
+`useForm()` which all use the same type for the form values.
+
+```ts
+type Login = { email: string, password: string, remember: boolean }
+
+const { Form, Field, Fields, useForm } = createForm<Login>()
+```
+
+They are the same components that are exported by the package, so they
+render and behave in the same way.  The difference is that their properties
+are checked against the type that you give to `createForm()`.
+
+## What is Checked
+
+* `Field` and `Fields`: the `name` or `names` must be keys of the type.
+  The `names` can be an array or a string of names separated by spaces
+  or commas.
+* `Field`: the `value`, `default`, `validate` and `prepareValue` use the type
+  of the value for that field.  The `validate` function for a `string` field
+  is passed a `string`.
+* `Form`: the `values` and `hidden` values must match the type.  Any `hidden`
+  values that aren't in the type are allowed as they are often used for
+  extra data such as ids.
+* `Form`: the <FormValidateLink/> function and the <FormOnSubmitLink/> handler
+  are passed values of the type, as is the form given to `onLoad` and
+  `onSuccess`.
+* `Form`: the type of the response that `onSubmit` returns is passed to
+  `onSuccess`, so `response.data` has the right type.
+* `useForm()`: returns the form with `values` of the type.
+
+The `fields` property accepts the fields for the type and any others.  This
+allows a set of fields defined using <TSDefineFieldsLink/> to be used
+by a form that only uses some of them.
+
+<Example
+  Component={TypedForm}
+  code={TypedFormSrc}
+  caption="createForm()"
+  expand
+/>
+
+## Untyped Forms
+
+The `Form`, `Field`, `Fields` and `useForm()` that you import from the package
+directly don't check the field names or values.  That is the best choice
+in Javascript, and is also fine for a small form in Typescript.  The
+`useForm()` function accepts a type, e.g. `useForm<Login>()`, but it can't
+check that it's the same one that was given to the `Form`.  Use
+`createForm()` if you want it checked.
+
+## Type Parameters
+
+`createForm<Values>()` takes the type of the form values, which must be an
+object type.  A `type` or an `interface` can be used.

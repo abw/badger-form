@@ -25,6 +25,7 @@ export const Tutorial = {
     { to: '/tutorial/edit-form',             text: 'Edit Form' },
     { to: '/tutorial/debugging',             text: 'Debugging' },
     { to: '/tutorial/headless-fields',       text: 'Headless Fields' },
+    { to: '/tutorial/typing-your-form',      text: 'Typing Your Form' },
   // { to: '/tutorial/form-properties',  text: 'Form Properties' },
   // { to: '/tutorial/field-properties', text: 'Field Properties' },
   // { to: '/tutorial/field-types',      text: 'Field Types' },
@@ -460,6 +461,18 @@ export const Utils = {
 }
 
 
+export const Typescript = {
+  title: 'Typescript',
+  openPath: '/typescript',
+  revealable: true,
+  menu: [
+    { to: '/typescript/createForm',      code: 'createForm()'      },
+    { to: '/typescript/defineFields',    code: 'defineFields()'    },
+    { to: '/typescript/zodValidate',     code: 'zodValidate()'     },
+    { to: '/typescript/formatZodError',  code: 'formatZodError()'  },
+  ]
+}
+
 export const OldField = [
   { to: '/field',                     text: <code>Field</code>, exact: true },
   { to: '/field/name',                text: <code>name</code> },
@@ -506,6 +519,7 @@ export const sidebar = {
     Static,
     { title: 'Miscellaneous' },
     Utils,
+    Typescript,
     /*
     ...(
       import.meta.env.DEV

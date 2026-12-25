@@ -90,6 +90,12 @@ To preview the documentation.
 $ pnpm preview
 ```
 
+To check the types.
+
+```bash
+$ pnpm typecheck
+```
+
 Check source code for formatting errors.
 
 ```bash

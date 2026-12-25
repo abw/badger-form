@@ -1,0 +1,56 @@
+import { TSNotes } from '@/ui/TSNotes.jsx'
+import { TSZodValidateLink } from '@/site/Links.jsx'
+
+## `formatZodError()`
+
+The `formatZodError()` function converts a `ZodError` into the response that a
+back-end API can send when the data it was sent isn't valid.  The form
+understands the response and shows each problem against its field.
+
+```ts
+import { formatZodError } from '@abw/badger-form/zod'
+
+const result = schema.safeParse(body)
+if (! result.success) {
+  return c.json(formatZodError(result.error), 400)
+}
+```
+
+The response has a `message` and an array of `errors`.  The `name` of each
+error is the path to the field, joined with dots.
+
+```json
+{
+  "message": "The data sent is not valid",
+  "errors": [
+    { "name": "email", "message": "Enter a valid email address" },
+    { "name": "address.line1", "message": "Required" },
+    { "name": "items.0.qty", "message": "Too small" }
+  ]
+}
+```
+
+An issue with no path, e.g. from a `refine()` on the whole object, is an
+error without a `name`.  It's an error for the form, not for a field.
+
+A different `message` can be passed as the second argument:
+`formatZodError(error, 'Please check your details')`.
+
+## Status
+
+Send the response with a status of 400, 409 or 422.  Those tell the form that
+the data wasn't valid, so it looks for field errors.  Any other error status is
+shown as an error for the form as a whole.
+
+## Using The Same Schema
+
+The same schema can be used in the browser with <TSZodValidateLink/>, so
+that users get immediate feedback, and on the server, which can't trust
+the data that it's sent.
+
+<TSNotes>
+`FormErrorResponse` is the type of the response.  You can use it for the
+type of your API.  It doesn't import Zod or React, so it can be used in back-end
+code.  Nothing from Zod is imported by this package: `formatZodError()`
+accepts anything with an `issues` array, e.g. a `ZodError`.
+</TSNotes>

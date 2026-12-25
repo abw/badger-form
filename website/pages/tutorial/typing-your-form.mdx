@@ -1,0 +1,145 @@
+import Suggest            from '@/site/Suggest.jsx'
+import TypedForm          from './_examples/TypedForm'
+import TypedFormSrc       from './_examples/TypedForm.tsx?raw'
+import SharedFields       from './_examples/SharedFields'
+import SharedFieldsSrc    from './_examples/SharedFields.tsx?raw'
+import ZodForm            from './_examples/ZodForm'
+import ZodFormSrc         from './_examples/ZodForm.tsx?raw'
+import { TSNotes }        from '@/ui/TSNotes.jsx'
+import { Example, Split } from '@abw/badger-website'
+import {
+  FormLink, FieldLink, FormOnSubmitLink, FormValidateLink,
+  TSCreateFormLink, TutorialSubmissionErrorsLink
+} from '@/site/Links.jsx'
+
+# Typing Your Form
+
+<div className="intro">
+  Everything in this tutorial works perfectly well in Javascript.  If you're
+  using Typescript then you can also tell `badger-form` the type of the data
+  that a form edits.  The type is then checked and preserved everywhere it's
+  used: in the field names, the values you pass in, your validation
+  functions and your <FormOnSubmitLink/> handler.
+</div>
+
+The reference pages for these tools are in the Typescript section, starting
+with <TSCreateFormLink/>.
+
+## `createForm()`
+
+<Split align="end">
+  <div>
+    The `createForm()` function is passed the type of the form values.
+    It returns a `Form`, `Field`, `Fields` and `useForm()` which all use that
+    type.  They're the same components that you've been using, but their
+    properties are checked against it.
+
+    In this example the `values` passed to <FormOnSubmitLink/> is a `Login`,
+    the `value` passed to the `validate` function for the `email` field is a
+    `string`, and `response.data` in `onSuccess` has the type that
+    `onSubmit` returned.
+  </div>
+  <Suggest>
+    Try changing the name of a field to something that isn't in the `Login`
+    type, or change a `validate` function to expect a `number`.  Your editor
+    will show an error.
+  </Suggest>
+</Split>
+
+<Example
+  Component={TypedForm}
+  code={TypedFormSrc}
+  caption="A Typed Form"
+  expand
+/>
+
+The plain `Form`, `Field` and `useForm` are still there.  They accept any
+field names and values, which is what you want in Javascript, or when a
+form is only a few fields and you don't need the checking.
+
+## Sharing Field Definitions
+
+<Split align="end">
+  <div>
+    A common pattern is to define all of the fields for an entity (a user,
+    for example) in one place, and then use them in several forms which each
+    use a different subset.
+
+    The `defineFields()` function checks the fields against the type of
+    the entity.  A form can be passed all of them and will use the ones that it
+    needs.  The fields that a form *does* use are checked against the type of
+    the form values.
+  </div>
+  <Suggest>
+    The `login` form is passed all of the user fields but it only uses three
+    of them.  Change one of the field names in `login.Fields` to
+    `name` to see the error.
+  </Suggest>
+</Split>
+
+<Example
+  Component={SharedFields}
+  code={SharedFieldsSrc}
+  caption="Shared Fields"
+  expand
+/>
+
+## Using Zod
+
+<Split align="end">
+  <div>
+    If you use [Zod](https://zod.dev) to validate your data then you can use
+    the same schema for the type of the form and for validation.  The
+    `zodValidate()` function, from `@abw/badger-form/zod`, returns a
+    <FormValidateLink/> function for a schema.  If the values aren't valid
+    then the problems are shown against the fields.
+
+    The `zod` entry point doesn't import Zod itself, so it adds nothing to
+    your bundle other than a few lines of code.
+  </div>
+  <Suggest>
+    Try entering an invalid email address and an age under 18.
+  </Suggest>
+</Split>
+
+<Example
+  Component={ZodForm}
+  code={ZodFormSrc}
+  caption="Zod Validation"
+  expand
+/>
+
+## The Back End
+
+The same schema can validate the data again on the server, which should never
+trust the front end.  The `formatZodError()` function, also from
+`@abw/badger-form/zod`, converts a `ZodError` into the response that a form
+understands.  It doesn't import React, so it's safe to use in back-end code.
+
+```ts
+import { formatZodError } from '@abw/badger-form/zod'
+
+const result = schema.safeParse(body)
+if (! result.success) {
+  // { message: 'The data sent is not valid',
+  //   errors: [ { name: 'email', message: 'Please enter a valid ...' } ] }
+  return c.json(formatZodError(result.error), 400)
+}
+```
+
+The `name` of an error is the path to the field, so a problem with
+`address.line1` or `items.0.qty` is shown against a field with that name.  The
+form handles the response without any further configuration.  See
+<TutorialSubmissionErrorsLink/> for the other formats that it
+understands, and how to add your own.
+
+<TSNotes>
+`FormErrorResponse` is the type of the response that `formatZodError()`
+returns.  You can use it to type your API.
+</TSNotes>
+
+## Where Next?
+
+That's the end of the tutorial.  The reference pages for the
+<FormLink/> and <FieldLink/> have more information about each
+of the properties.

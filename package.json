@@ -1,6 +1,6 @@
 {
   "name": "@abw/badger-form",
-  "version": "2.0.0-alpha-4",
+  "version": "2.0.0",
   "description": "React form library",
   "type": "module",
   "files": [

@@ -7,6 +7,7 @@ export const GettingStarted = {
   menu: [
     { to: '/getting-started/installation', text: 'Installation' },
     { to: '/getting-started/why-use-it',   text: 'Why Use It?' },
+    { to: '/getting-started/upgrading',    text: 'Upgrading to Version 2' },
   ]
 }
 

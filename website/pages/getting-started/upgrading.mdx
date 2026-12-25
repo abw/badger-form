@@ -1,0 +1,77 @@
+import {
+  BadgerReactUILink, ErrorsLink, FormOnErrorLink, FormOnLoadLink,
+  FormOnSubmitLink, FormOnSuccessLink, TutorialSubmissionErrorsLink,
+  TutorialTypingLink
+} from '@/site/Links.jsx'
+
+# Upgrading to Version 2
+
+Version 2 is written in TypeScript and ships with complete types. It still
+works in JavaScript, and most forms written for version 1 will work without any
+changes. The styles are the same. These are the things to look out for.
+
+## Submission Responses
+
+There are some changes to the way that the response from your
+<FormOnSubmitLink/> handler is interpreted.
+
+* Any `status` from 200 to 299 is a success. It used to be only 200. Returning
+  `ok: true` still works as before.
+* A `status` of 400, 409 or 422 means that the data wasn't valid. Any errors in
+  the response `data` are shown against the fields.
+* Any other `status`, e.g. 401, 404 or 500, is an error for the form as a whole.
+  In version 1, any status from 400 to 500 could set errors for the fields.
+
+If you want to show errors against the fields for one of those other statuses
+then throw the errors from your handler.
+
+```js
+const onSubmit = async values => {
+  const response = await login(values)
+  if (response.status === 401) {
+    throw { errors: { password: 'Incorrect password' } }
+  }
+  return response
+}
+```
+
+## Error Handling
+
+The errors passed to your <FormOnErrorLink/> handler are now a copy. The
+form no longer modifies the errors that you give it.
+
+More error formats are understood, including those from Zod. See
+<TutorialSubmissionErrorsLink/> for further information.
+
+## The Form Object
+
+The <FormOnLoadLink/> and <FormOnSuccessLink/> handlers are passed an object
+containing the form state and functions, e.g. `form.values` and `form.reset()`.
+In version 1 they were passed an instance of the internal class. Any code using
+`form.state.values` should now use `form.values`, and `form.props` should be
+changed in the same way.
+
+The <FormOnLoadLink/> handler is now called after the fields have been added to
+the form, so you can use it to set field values.
+
+## Changing Properties
+
+Changes that you make to the properties of a form or field after it has first
+been rendered now take effect. In version 1 some of them were ignored.
+
+## Things That Have Been Removed or Renamed
+
+* The <ErrorsLink/> component no longer has a `form` property. It always uses the
+  form that contains it.
+* `fieldContext` has been renamed to `FieldContext`.
+
+## Using TypeScript
+
+See <TutorialTypingLink/> for an introduction to using a form with your own
+types.
+
+## Badger React UI
+
+If you're using the form components from <BadgerReactUILink/> then you should
+upgrade that to version 2 at the same time. Version 1 uses version 1 of this
+module.

@@ -28,6 +28,9 @@ export const FormDebugLink              = ToCode('/form/properties/debug', 'debu
 export const FormResetOnSuccessLink     = ToCode('/form/properties/resetOnSuccess', 'resetOnSuccess')
 export const FormUnvalidateOnSuccessLink  = ToCode('/form/properties/unvalidateOnSuccess', 'unvalidateOnSuccess')
 
+// getting started
+export const UpgradingLink              = ToText('/getting-started/upgrading', 'Upgrading to Version 2')
+
 // tutorial
 export const TutorialTypingLink         = ToText('/tutorial/typing-your-form', 'Typing Your Form')
 export const TutorialSubmissionErrorsLink = ToText('/tutorial/submission-errors', 'Submission Errors')

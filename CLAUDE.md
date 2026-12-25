@@ -5,11 +5,12 @@ the user-facing intro; the website under `website/` is the real documentation.
 
 ## State of the project
 
-- Branch `ts` is the TypeScript port and is the 2.0.0 line. `master` is the old
-  JavaScript 1.1.x line and has not had `ts` merged back into it.
-- Published prereleases: `2.0.0-alpha-1`, `2.0.0-alpha-2` (npm tag `alpha`;
-  `latest` is still 1.1.5). A prerelease needs `pnpm publish --tag alpha`.
-- Breaking changes are acceptable before 2.0.0. Andy is the main user, and
+- Branch `ts` was the TypeScript port. It was merged into `master` for 2.0.0,
+  so work now happens on `master`.
+- The changes from version 1 are listed in the upgrade guide,
+  `website/pages/getting-started/upgrading.mdx`.
+- A prerelease needs `pnpm publish --tag alpha`. A stable release needs no tag.
+- Andy is the main user, and
   `badger-react-ui` (`~/badger/badger-react-ui`) is the main consumer.
 
 ## Release rules

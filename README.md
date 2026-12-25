@@ -33,6 +33,12 @@ Documentation and examples can be found at https://badgerpower.com/badger-form/
 
 Please be warned that this is a work in progress.
 
+## Upgrading to Version 2
+
+Most forms written for version 1 will work without any changes. See the
+[upgrade guide](https://badgerpower.com/badger-form/getting-started/upgrading)
+for the things that have changed.
+
 ## Notes for Maintainers
 
 Check out the repository.
